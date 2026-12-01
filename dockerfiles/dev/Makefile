@@ -273,7 +273,7 @@ watch:
 	@echo "👀 Starting file watcher for hot reload"
 	@docker exec -it $(CONTAINER_NAME) bash -c " \
 		if command -v watchmedo >/dev/null 2>&1; then \
-			watchmedo auto-restart --directory=/app --pattern='*.py' --recursive -- python /app/main.py; \
+			watchmedo auto-restart --directory=/app --pattern='*.py;**/*.py' --recursive -- python /app/main.py; \
 		else \
 			echo '⚠️  watchdog not installed. Install with: make install ARG=watchdog'; \
 		fi"

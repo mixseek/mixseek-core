@@ -19,7 +19,7 @@ def list_config_files() -> list[ConfigFile]:
     config_files = []
     for file_path in toml_files:
         try:
-            content = file_path.read_text()
+            content = file_path.read_text(encoding="utf-8")
             config_files.append(
                 ConfigFile(
                     file_path=file_path,

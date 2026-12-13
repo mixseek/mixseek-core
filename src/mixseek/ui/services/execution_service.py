@@ -66,7 +66,7 @@ def _read_progress_from_file(execution_id: str) -> ExecutionState | None:
         all_progress = []
         for progress_file in progress_files:
             try:
-                with open(progress_file) as f:
+                with open(progress_file, encoding="utf-8") as f:
                     data = json.load(f)
                     all_progress.append(data)
                     logger.debug(f"Read progress from {progress_file.name}: round={data.get('current_round')}")
@@ -154,7 +154,7 @@ def _get_failed_teams_from_progress_files(execution_id: str, workspace: Path) ->
 
     for progress_file in progress_files:
         try:
-            with open(progress_file) as f:
+            with open(progress_file, encoding="utf-8") as f:
                 data = json.load(f)
                 if data.get("status") == "failed" and data.get("error_message"):
                     # 必須フィールドに直接アクセス（KeyErrorは外側のexceptで捕捉）
@@ -207,7 +207,7 @@ def get_all_teams_execution_status(execution_id: str) -> list[TeamProgressState]
         team_progress_list = []
         for progress_file in progress_files:
             try:
-                with open(progress_file) as f:
+                with open(progress_file, encoding="utf-8") as f:
                     data = json.load(f)
 
                     team_progress = TeamProgressState(
@@ -545,7 +545,7 @@ def get_execution_result(execution_id: str) -> Execution | None:
                 # ファイルの中身をチェックしてstatusを確認
                 for progress_file in progress_files:
                     try:
-                        with open(progress_file) as f:
+                        with open(progress_file, encoding="utf-8") as f:
                             data = json.load(f)
                             if data.get("status") in ["running", "pending"]:
                                 logger.debug(
@@ -656,7 +656,7 @@ def get_team_ids_for_execution(execution_id: str) -> list[str]:
                 # 進捗ファイルが存在 = Orchestrator実行中の可能性が高い
                 for progress_file in progress_files:
                     try:
-                        with open(progress_file) as f:
+                        with open(progress_file, encoding="utf-8") as f:
                             data = json.load(f)
                             if data.get("status") in ["running", "pending"]:
                                 logger.debug(

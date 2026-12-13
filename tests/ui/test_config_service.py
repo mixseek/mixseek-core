@@ -43,6 +43,18 @@ def test_list_config_files_returns_sorted(monkeypatch: pytest.MonkeyPatch, tmp_p
     assert configs[1].file_name == "old.toml"
 
 
+def test_list_config_files_reads_utf8(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """日本語を含むUTF-8ファイルをロケールに依存せず読み込む."""
+    monkeypatch.setenv("MIXSEEK_WORKSPACE", str(tmp_path))
+    configs_dir = tmp_path / "configs"
+    configs_dir.mkdir()
+    content = '# 日本語のコメント\n[[orchestrator.teams]]\nconfig = "チーム.toml"\n'
+    (configs_dir / "orchestrator.toml").write_bytes(content.encode("utf-8"))
+
+    configs = list_config_files()
+    assert [config.content for config in configs] == [content]
+
+
 def test_validate_orchestrator_config_success() -> None:
     """有効なorchestrator設定を検証."""
     toml_content = """

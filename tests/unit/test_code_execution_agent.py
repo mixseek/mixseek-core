@@ -244,7 +244,7 @@ class TestCodeExecutionMemberAgent:
         mock_result = MagicMock()
         mock_result.output = "Computed fibonacci(10) = 55"
         mock_usage = MagicMock(total_tokens=400, prompt_tokens=150, completion_tokens=250)
-        mock_result.usage = MagicMock(return_value=mock_usage)
+        mock_result.usage = mock_usage
         agent._agent.run = AsyncMock(return_value=mock_result)
 
         result = await agent.execute("def fibonacci(n): ...")

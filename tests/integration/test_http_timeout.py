@@ -70,6 +70,7 @@ class TestHTTPTimeoutPropagation:
 
         # Verify agent has correct model_settings with timeout
         assert leader_agent.model_settings is not None, "Agent should have model_settings"
+        assert isinstance(leader_agent.model_settings, dict)
         assert leader_agent.model_settings.get("timeout") == 180.0, "Timeout should be 180.0 seconds"
 
     def test_default_timeout_propagates_to_model_settings(self, team_config_default_timeout: TeamConfig) -> None:
@@ -79,6 +80,7 @@ class TestHTTPTimeoutPropagation:
 
         # Verify agent has correct model_settings with default timeout
         assert leader_agent.model_settings is not None, "Agent should have model_settings"
+        assert isinstance(leader_agent.model_settings, dict)
         assert leader_agent.model_settings.get("timeout") == 300.0, "Timeout should be 300.0 seconds (default)"
 
     def test_none_timeout_does_not_set_model_settings(self, team_config_none_timeout: TeamConfig) -> None:
@@ -89,4 +91,5 @@ class TestHTTPTimeoutPropagation:
         # Verify agent has model_settings but timeout is not set
         # (Other fields like temperature may be set, which is expected)
         assert leader_agent.model_settings is not None, "Agent should have model_settings dict"
+        assert isinstance(leader_agent.model_settings, dict)
         assert "timeout" not in leader_agent.model_settings, "Timeout should not be in model_settings when None"

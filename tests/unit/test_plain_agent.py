@@ -250,7 +250,7 @@ class TestPlainMemberAgent:
         mock_result = MagicMock()
         mock_result.data = "Test response"
         mock_usage = MagicMock(total_tokens=200, prompt_tokens=50, completion_tokens=150)
-        mock_result.usage = MagicMock(return_value=mock_usage)
+        mock_result.usage = mock_usage
         agent._agent.run = AsyncMock(return_value=mock_result)
 
         result = await agent.execute("Test prompt")

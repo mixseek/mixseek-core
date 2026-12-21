@@ -6,7 +6,7 @@ and fact-checking capabilities through web search tools.
 Supports multiple providers:
 - Anthropic: Uses pydantic-ai's WebSearchTool
 - OpenAI: Uses pydantic-ai's WebSearchTool
-- Grok (xAI): Uses native OpenAI-compatible web_search tool via openai_builtin_tools
+- Grok (xAI): Uses native OpenAI-compatible web_search tool via openai_native_tools
   (Grok API doesn't support WebSearchTool's search_context_size parameter)
 """
 
@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from pydantic_ai import Agent, WebSearchTool
+from pydantic_ai.capabilities import NativeTool
 from pydantic_ai.models.openai import OpenAIResponsesModelSettings
 
 from mixseek.agents.member.base import BaseMemberAgent
@@ -67,11 +68,11 @@ class WebSearchMemberAgent(BaseMemberAgent):
         is_grok = config.model.startswith("grok-responses:")
 
         if is_grok:
-            # Grok: Use native web_search tool via openai_builtin_tools
+            # Grok: Use native web_search tool via openai_native_tools
             # Grok API doesn't support WebSearchTool's search_context_size parameter
             # xAI docs: https://docs.x.ai/docs/guides/tools/search-tools
             grok_model_settings: OpenAIResponsesModelSettings = {
-                "openai_builtin_tools": [{"type": "web_search"}],
+                "openai_native_tools": [{"type": "web_search"}],
             }
             # Merge with base model settings if any (ModelSettings is TypedDict)
             if model_settings:
@@ -82,7 +83,7 @@ class WebSearchMemberAgent(BaseMemberAgent):
             agent_args["model_settings"] = grok_model_settings
         else:
             # Other providers: Use pydantic-ai's WebSearchTool
-            agent_args["builtin_tools"] = [WebSearchTool()]
+            agent_args["capabilities"] = [NativeTool(WebSearchTool())]
             agent_args["model_settings"] = model_settings
 
         # Add system_prompt if configured (system_instructionとsystem_promptを併用可能)
@@ -144,7 +145,7 @@ class WebSearchMemberAgent(BaseMemberAgent):
             # Extract usage information if available
             usage_info = {}
             if hasattr(result, "usage"):
-                usage = result.usage()
+                usage = result.usage
                 usage_info = {
                     "total_tokens": getattr(usage, "total_tokens", None),
                     "prompt_tokens": getattr(usage, "prompt_tokens", None),

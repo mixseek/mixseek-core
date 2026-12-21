@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from pydantic_ai import Agent, CodeExecutionTool
+from pydantic_ai.capabilities import NativeTool
 
 from mixseek.agents.member.base import BaseMemberAgent
 from mixseek.core.auth import AuthenticationError, create_authenticated_model
@@ -76,7 +77,7 @@ class CodeExecutionMemberAgent(BaseMemberAgent):
                 output_type=str,
                 instructions=config.system_instruction,
                 system_prompt=config.system_prompt,
-                builtin_tools=[CodeExecutionTool()],
+                capabilities=[NativeTool(CodeExecutionTool())],
                 model_settings=model_settings,
                 retries=config.max_retries,
             )
@@ -86,7 +87,7 @@ class CodeExecutionMemberAgent(BaseMemberAgent):
                 deps_type=CodeExecutionAgentDeps,
                 output_type=str,
                 instructions=config.system_instruction,
-                builtin_tools=[CodeExecutionTool()],
+                capabilities=[NativeTool(CodeExecutionTool())],
                 model_settings=model_settings,
                 retries=config.max_retries,
             )
@@ -143,7 +144,7 @@ class CodeExecutionMemberAgent(BaseMemberAgent):
             # Extract usage information if available
             usage_info = {}
             if hasattr(result, "usage"):
-                usage = result.usage()
+                usage = result.usage
                 usage_info = {
                     "total_tokens": getattr(usage, "total_tokens", None),
                     "prompt_tokens": getattr(usage, "prompt_tokens", None),

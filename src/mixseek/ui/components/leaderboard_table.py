@@ -61,8 +61,8 @@ def render_leaderboard_table(
     )
 
     # 選択された行からteam_idとround_numberを取得
-    if event.selection and event.selection.rows:  # type: ignore[attr-defined]
-        selected_row_index = event.selection.rows[0]  # type: ignore[attr-defined]
+    if event.selection and event.selection.rows:
+        selected_row_index = event.selection.rows[0]
         selected_team_id: str = df.iloc[selected_row_index]["team_id"]
         selected_round_number: int = int(df.iloc[selected_row_index]["ラウンド"])
         return (selected_team_id, selected_round_number)

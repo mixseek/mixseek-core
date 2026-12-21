@@ -27,11 +27,12 @@ keywords = ["multi-agent", "ai-agent", "pydantic-ai", "llm", "framework", "googl
 # (推移的依存に頼ると上流の変更で壊れる。tests/contract/test_dependency_contract.py で検査)。
 dependencies = [
     "duckdb>=1.4.2",
-    # Vertex AI プロバイダ (`google-vertex:` モデル) の実行に必要。GoogleProvider(vertexai=True)
-    # 経由の Vertex 認証/実行で参照されるため、ソースに直接 import が無くても残す。
+    # Vertex AI プロバイダ (`google-cloud:` モデル) の実行用に残している。
+    # 注意: 2.13.0 時点で google-genai<3 を要求するため、これがある限り google-genai は 2.x に留まる。
     "google-cloud-aiplatform>=1.128.0",
-    "google-genai>=1.52.0",
-    "httpx>=0.28.1",
+    "google-genai>=2.34.0",
+    # pydantic-ai 2.x の HTTP クライアント。Google プロバイダへ専用クライアントを渡すため直接 import する。
+    "httpx2>=2.7",
     "jinja2>=3.1.6",
     "pandas>=2.3.3",
     "pydantic>=2.12.5",
@@ -39,9 +40,7 @@ dependencies = [
     # (bedrock=boto3/botocore, mistral, cohere, groq, huggingface) と temporal 統合まで引くが、
     # 本パッケージが import するのは google / anthropic / openai(Grok も openai クライアント経由)だけ。
     # slim 化でランタイム/イメージのサイズを大きく削減する。
-    # 2.0.0 で providers.grok (GrokProvider) が削除され、core/auth.py の import が失敗するため 2 未満に制限する。
-    # 2.x に上げるには GrokProvider の置き換えが必要。
-    "pydantic-ai-slim[anthropic,google,openai]>=1.26.0,<2",
+    "pydantic-ai-slim[anthropic,google,openai]>=2.83.0,<3",
     "pydantic-settings>=2.12.0",
     "rich>=14.2.0",
     "typer>=0.20.0",
@@ -58,7 +57,7 @@ ui = [
 ]
 # Observability with Logfire (optional for development/debugging)
 logfire = [
-    "logfire>=4.15.1",
+    "logfire>=6.3.0",
 ]
 adk = [
     "google-adk>=1.19.0",
@@ -81,7 +80,7 @@ dev = [
     "ruff>=0.14.7",
     "mypy>=1.19.0",
     "pandas-stubs",
-    "logfire>=4.15.1",  # Observability for development/debugging
+    "logfire>=6.3.0",  # Observability for development/debugging
     "aiohttp>=3.13.0",  # Required for WebhookIntegrationHook tests
     "commitizen>=4.0.0",  # PEP 440-native version management
 ]

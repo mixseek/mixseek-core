@@ -112,7 +112,7 @@ class PlainMemberAgent(BaseMemberAgent):
             # Extract usage information if available
             usage_info = {}
             if hasattr(result, "usage"):
-                usage = result.usage()
+                usage = result.usage
                 usage_info = {
                     "total_tokens": getattr(usage, "total_tokens", None),
                     "prompt_tokens": getattr(usage, "prompt_tokens", None),

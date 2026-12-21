@@ -240,7 +240,7 @@ class TestWebSearchMemberAgent:
         mock_result = MagicMock()
         mock_result.output = "Research findings with citations"
         mock_usage = MagicMock(total_tokens=300, prompt_tokens=100, completion_tokens=200)
-        mock_result.usage = MagicMock(return_value=mock_usage)
+        mock_result.usage = mock_usage
         agent._agent.run = AsyncMock(return_value=mock_result)
 
         result = await agent.execute("Research query")

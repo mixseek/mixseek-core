@@ -212,3 +212,41 @@ class TestGoogleProviderPrefixAliases:
     def test_google_model_settings_merged(self, model_id: str) -> None:
         result = build_model_settings(model_id=model_id, google_model_settings={"temperature": 0.3})
         assert result["temperature"] == 0.3
+
+
+class TestLegacyGoogleServiceTierKeys:
+    """pydantic-ai 2.x で無視される旧サービスティアキーは、値を変換せず警告だけ出す。"""
+
+    @pytest.mark.parametrize(
+        ("legacy_key", "replacement"),
+        [
+            ("google_vertex_service_tier", "google_cloud_service_tier"),
+            ("google_service_tier", "service_tier"),
+        ],
+    )
+    def test_warns_about_legacy_key(self, legacy_key: str, replacement: str) -> None:
+        with patch("mixseek.core.model_settings.logger") as mock_logger:
+            result = build_model_settings(
+                model_id="google-cloud:gemini-flash-latest",
+                google_model_settings={legacy_key: "pt_only"},
+            )
+
+        mock_logger.warning.assert_called_once()
+        message = mock_logger.warning.call_args[0][0]
+        extra = mock_logger.warning.call_args.kwargs["extra"]
+        assert "ignored" in message
+        assert extra["legacy_key"] == legacy_key
+        assert extra["replacement_key"] == replacement
+        assert extra["model_id"] == "google-cloud:gemini-flash-latest"
+        # 変換はしない: 旧キーはそのまま素通しされ、新キーは追加されない
+        assert cast(dict[str, Any], result)[legacy_key] == "pt_only"
+        assert replacement not in result
+
+    def test_no_warning_for_current_keys(self) -> None:
+        with patch("mixseek.core.model_settings.logger") as mock_logger:
+            build_model_settings(
+                model_id="google-cloud:gemini-flash-latest",
+                google_model_settings={"google_cloud_service_tier": "pt_only", "service_tier": "flex"},
+            )
+
+        mock_logger.warning.assert_not_called()

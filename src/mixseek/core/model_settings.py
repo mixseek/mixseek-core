@@ -18,6 +18,13 @@ from mixseek.core.auth import GOOGLE_AUTH_PROVIDERS, AuthenticationError, AuthPr
 
 logger = logging.getLogger(__name__)
 
+# pydantic-ai 2.x で改名された GoogleModelSettings のキー（旧キー -> 新キー）。
+# 旧キーは pydantic-ai 側でエラーにならず無視されるため、気付けるように警告する。値の変換はしない。
+_LEGACY_GOOGLE_SETTING_KEYS: dict[str, str] = {
+    "google_vertex_service_tier": "google_cloud_service_tier",
+    "google_service_tier": "service_tier",
+}
+
 
 def build_model_settings(
     *,
@@ -77,6 +84,17 @@ def build_model_settings(
 
         if provider in GOOGLE_AUTH_PROVIDERS:
             result.update(google_model_settings)
+            for legacy_key, replacement_key in _LEGACY_GOOGLE_SETTING_KEYS.items():
+                if legacy_key in google_model_settings:
+                    logger.warning(
+                        "google_model_settings contains a key that pydantic-ai 2.x no longer reads; "
+                        "it is ignored and the default service tier is used. Rename it to the replacement key",
+                        extra={
+                            "model_id": model_id,
+                            "legacy_key": legacy_key,
+                            "replacement_key": replacement_key,
+                        },
+                    )
         else:
             logger.warning(
                 "google_model_settings is set but model is not a Google model; ignoring",

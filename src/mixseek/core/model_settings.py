@@ -14,11 +14,9 @@ from typing import Any, cast
 
 from pydantic_ai.settings import ModelSettings
 
-from mixseek.core.auth import AuthenticationError, AuthProvider, detect_auth_provider
+from mixseek.core.auth import GOOGLE_AUTH_PROVIDERS, AuthenticationError, AuthProvider, detect_auth_provider
 
 logger = logging.getLogger(__name__)
-
-_GOOGLE_PROVIDERS = {AuthProvider.GOOGLE_AI, AuthProvider.VERTEX_AI}
 
 
 def build_model_settings(
@@ -77,7 +75,7 @@ def build_model_settings(
             # 未知のプレフィックス: provider 判定不能扱いで無視
             provider = None
 
-        if provider in _GOOGLE_PROVIDERS:
+        if provider in GOOGLE_AUTH_PROVIDERS:
             result.update(google_model_settings)
         else:
             logger.warning(

@@ -256,6 +256,16 @@ export GROK_API_KEY="xai-..."
 
 重要: API キーはTOMLファイルに記載せず、環境変数で設定してください。
 
+### Google モデルのプレフィックス
+
+Google モデルのプレフィックスは Pydantic AI 2.x の名称に合わせています。
+旧名称も同じ意味で受け付けるため、既存の設定ファイルを書き換える必要はありません。
+
+| 接続先 | プレフィックス | 旧名称（引き続き利用可） |
+| --- | --- | --- |
+| Gemini API | `google:` | `google-gla:` |
+| Vertex AI | `google-cloud:` | `google-vertex:` |
+
 ### TOML設定構造
 
 すべてのMember AgentはTOMLファイルで設定します：

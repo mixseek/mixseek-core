@@ -41,6 +41,23 @@ class AuthProvider(Enum):
     TEST_MODEL = "test_model"
 
 
+# モデル ID のプレフィックスと認証プロバイダの対応表（プレフィックス判定の唯一の定義元）。
+# Google は Pydantic AI 2.x の名称 (`google` / `google-cloud`) を正とし、
+# 1.x 時代の名称 (`google-gla` / `google-vertex`) も既存設定のために同じ意味で受け付ける。
+MODEL_PREFIX_PROVIDERS: dict[str, AuthProvider] = {
+    "google": AuthProvider.GOOGLE_AI,
+    "google-gla": AuthProvider.GOOGLE_AI,
+    "google-cloud": AuthProvider.VERTEX_AI,
+    "google-vertex": AuthProvider.VERTEX_AI,
+    "openai": AuthProvider.OPENAI,
+    "anthropic": AuthProvider.ANTHROPIC,
+    "grok": AuthProvider.GROK,
+    "grok-responses": AuthProvider.GROK_RESPONSES,
+}
+
+GOOGLE_AUTH_PROVIDERS: frozenset[AuthProvider] = frozenset({AuthProvider.GOOGLE_AI, AuthProvider.VERTEX_AI})
+
+
 class AuthenticationError(Exception):
     """Raised when authentication validation fails.
 
@@ -57,8 +74,9 @@ def detect_auth_provider(model_id: str) -> AuthProvider:
     """Detect the required authentication provider from model ID.
 
     Args:
-        model_id: Model identifier (e.g., "google-gla:gemini-flash-lite-latest",
-            "google-vertex:gemini-flash-lite-latest")
+        model_id: Model identifier (e.g., "google:gemini-flash-lite-latest",
+            "google-cloud:gemini-flash-lite-latest"). The legacy "google-gla:" and
+            "google-vertex:" prefixes are accepted as aliases.
 
     Returns:
         AuthProvider: Required authentication provider
@@ -66,29 +84,18 @@ def detect_auth_provider(model_id: str) -> AuthProvider:
     Raises:
         AuthenticationError: If model ID format is invalid
     """
-    if model_id.startswith("google-gla:"):
-        return AuthProvider.GOOGLE_AI
-
-    elif model_id.startswith("google-vertex:"):
-        return AuthProvider.VERTEX_AI
-
-    elif model_id.startswith("openai:"):
-        return AuthProvider.OPENAI
-
-    elif model_id.startswith("anthropic:"):
-        return AuthProvider.ANTHROPIC
-
-    elif model_id.startswith("grok:"):
-        return AuthProvider.GROK
-
-    elif model_id.startswith("grok-responses:"):
-        return AuthProvider.GROK_RESPONSES
+    prefix, separator, _ = model_id.partition(":")
+    provider = MODEL_PREFIX_PROVIDERS.get(prefix) if separator else None
+    if provider is not None:
+        return provider
 
     raise AuthenticationError(
         f"Unsupported model ID format: {model_id}",
         AuthProvider.GOOGLE_AI,
-        "Use format 'google-gla:model-name' for Google AI models, "
-        "'google-vertex:model-name' for Vertex AI models, "
+        "Use format 'google:model-name' for Google AI models "
+        "(legacy 'google-gla:' is also accepted), "
+        "'google-cloud:model-name' for Vertex AI models "
+        "(legacy 'google-vertex:' is also accepted), "
         "'openai:model-name' for OpenAI models, "
         "'anthropic:model-name' for Anthropic Claude models, "
         "'grok:model-name' for Grok models, or "
@@ -379,8 +386,8 @@ def create_authenticated_model(
     - Clear separation between test and production environments
 
     Args:
-        model_id: Model identifier (e.g., "google-gla:gemini-flash-lite-latest",
-                  "google-vertex:gemini-flash-lite-latest", "openai:gpt-4o", "anthropic:claude-sonnet-4-5-20250929")
+        model_id: Model identifier (e.g., "google:gemini-flash-lite-latest",
+                  "google-cloud:gemini-flash-lite-latest", "openai:gpt-4o", "anthropic:claude-sonnet-4-5-20250929")
 
     Returns:
         Union[GoogleModel, OpenAIModel, AnthropicModel, TestModel]: Authenticated model instance
@@ -398,8 +405,8 @@ def create_authenticated_model(
     # Validate credentials based on provider
     if auth_provider == AuthProvider.GOOGLE_AI:
         validate_google_ai_credentials()
-        # Extract base model name (remove 'google-gla:' prefix)
-        base_model_name = model_id.replace("google-gla:", "")
+        # Extract base model name (remove 'google:' / legacy 'google-gla:' prefix)
+        base_model_name = model_id.partition(":")[2]
         # Use cached GoogleModel to prevent HTTPClient sharing issues
         return _create_google_model_cached(base_model_name, "google-gla")
 
@@ -408,7 +415,8 @@ def create_authenticated_model(
         # Use explicit provider parameter instead of environment variable
         # pydantic-ai's GoogleModel handles Vertex AI mode via provider="google-vertex"
         # No need to set GOOGLE_GENAI_USE_VERTEXAI environment variable
-        base_model_name = model_id.replace("google-vertex:", "")
+        # Remove 'google-cloud:' / legacy 'google-vertex:' prefix
+        base_model_name = model_id.partition(":")[2]
         # Use cached GoogleModel to prevent HTTPClient sharing issues
         return _create_google_model_cached(base_model_name, "google-vertex")
 

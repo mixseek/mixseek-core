@@ -677,3 +677,55 @@ class TestGoogleProviderArguments:
         # Match by name: the category does not exist in the locked version (1.26.0)
         assert [str(w.message) for w in caught if w.category.__name__ == "PydanticAIDeprecationWarning"] == []
         clear_auth_caches()
+
+
+class TestGoogleProviderPrefixAliases:
+    """Pydantic AI 2.x の新名称 (`google:` / `google-cloud:`) と旧名称の両方を受け付ける。"""
+
+    @pytest.mark.parametrize(
+        ("model_id", "expected"),
+        [
+            ("google:gemini-flash-lite-latest", AuthProvider.GOOGLE_AI),
+            ("google-gla:gemini-flash-lite-latest", AuthProvider.GOOGLE_AI),
+            ("google-cloud:gemini-flash-lite-latest", AuthProvider.VERTEX_AI),
+            ("google-vertex:gemini-flash-lite-latest", AuthProvider.VERTEX_AI),
+        ],
+    )
+    def test_detect_auth_provider_accepts_new_and_legacy_prefixes(self, model_id: str, expected: AuthProvider) -> None:
+        assert detect_auth_provider(model_id) == expected
+
+    @pytest.mark.parametrize("model_id", ["googlecloud:gemini-flash-latest", "google-foo:gemini-flash-latest"])
+    def test_detect_auth_provider_rejects_unknown_google_like_prefix(self, model_id: str) -> None:
+        with pytest.raises(AuthenticationError):
+            detect_auth_provider(model_id)
+
+    @pytest.mark.parametrize(
+        ("model_id", "validator", "provider_type"),
+        [
+            ("google:gemini-flash-lite-latest", "validate_google_ai_credentials", "google-gla"),
+            ("google-gla:gemini-flash-lite-latest", "validate_google_ai_credentials", "google-gla"),
+            ("google-cloud:gemini-flash-lite-latest", "validate_vertex_ai_credentials", "google-vertex"),
+            ("google-vertex:gemini-flash-lite-latest", "validate_vertex_ai_credentials", "google-vertex"),
+        ],
+    )
+    def test_create_authenticated_model_strips_any_google_prefix(
+        self, model_id: str, validator: str, provider_type: str
+    ) -> None:
+        """新旧どちらのプレフィックスでも、プレフィックスを除いたモデル名でモデルが作られる。"""
+        with (
+            patch("mixseek.core.auth.validate_test_environment", return_value=False),
+            patch(f"mixseek.core.auth.{validator}") as mock_validate,
+            patch("mixseek.core.auth._create_google_model_cached") as mock_cached_model,
+        ):
+            model = create_authenticated_model(model_id)
+
+        assert model == mock_cached_model.return_value
+        mock_validate.assert_called_once()
+        mock_cached_model.assert_called_once_with("gemini-flash-lite-latest", provider_type)
+
+    def test_unsupported_model_error_suggests_new_prefixes(self) -> None:
+        with pytest.raises(AuthenticationError) as exc_info:
+            detect_auth_provider("unknown:model")
+
+        assert "'google:model-name'" in exc_info.value.suggestion
+        assert "'google-cloud:model-name'" in exc_info.value.suggestion

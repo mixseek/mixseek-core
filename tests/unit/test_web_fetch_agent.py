@@ -102,6 +102,23 @@ class TestWebFetchMemberAgent:
         assert agent.agent_type == AgentType.WEB_FETCH
         assert agent._agent is not None
 
+    @pytest.mark.parametrize("model", ["google:gemini-flash-lite-latest", "google-cloud:gemini-flash-lite-latest"])
+    def test_agent_initialization_google_new_prefixes(self, model: str) -> None:
+        """新名称 (`google:` / `google-cloud:`) の Google モデルでも初期化できる。"""
+        from mixseek.agents.member.web_fetch import WebFetchMemberAgent
+
+        config = MemberAgentConfig(
+            name="test-fetch-agent-google",
+            type="web_fetch",
+            model=model,
+            system_instruction="Test instructions for web fetch agent behavior.",
+        )
+
+        agent = WebFetchMemberAgent(config)
+
+        assert agent.agent_type == AgentType.WEB_FETCH
+        assert agent._agent is not None
+
     def test_agent_initialization_google(self, web_fetch_agent_config_google: MemberAgentConfig) -> None:
         """Test Web Fetch Agent initialization with Google model."""
         from mixseek.agents.member.web_fetch import WebFetchMemberAgent

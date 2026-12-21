@@ -14,6 +14,8 @@ from dataclasses import dataclass
 from typing import Any
 
 from pydantic_ai import Agent, IncompleteToolCall, WebFetchTool
+from pydantic_ai.capabilities import NativeTool
+from pydantic_ai.native_tools import AnthropicWebFetchToolSettings
 
 from mixseek.agents.member.base import BaseMemberAgent
 from mixseek.core.auth import (
@@ -92,12 +94,16 @@ class WebFetchMemberAgent(BaseMemberAgent):
                 tool_kwargs["allowed_domains"] = wf_config.allowed_domains
             if wf_config.blocked_domains is not None:
                 tool_kwargs["blocked_domains"] = wf_config.blocked_domains
+            # Anthropic 固有の設定は provider_settings 経由で渡す（直接の引数は pydantic-ai 2.x で非推奨）
+            anthropic_settings: AnthropicWebFetchToolSettings = {}
             if wf_config.enable_citations:
-                tool_kwargs["enable_citations"] = wf_config.enable_citations
+                anthropic_settings["enable_citations"] = wf_config.enable_citations
             if wf_config.max_content_tokens is not None:
-                tool_kwargs["max_content_tokens"] = wf_config.max_content_tokens
+                anthropic_settings["max_content_tokens"] = wf_config.max_content_tokens
+            if anthropic_settings:
+                tool_kwargs["provider_settings"] = {"anthropic": anthropic_settings}
         # Google or no config: tool_kwargs remains empty, using default WebFetchTool
-        agent_args["builtin_tools"] = [WebFetchTool(**tool_kwargs)]
+        agent_args["capabilities"] = [NativeTool(WebFetchTool(**tool_kwargs))]
 
         agent_args["model_settings"] = model_settings
 
@@ -158,15 +164,7 @@ class WebFetchMemberAgent(BaseMemberAgent):
             execution_time_ms = int((time.time() - start_time) * 1000)
 
             # Extract usage information if available
-            usage_info = {}
-            if hasattr(result, "usage"):
-                usage = result.usage()
-                usage_info = {
-                    "total_tokens": getattr(usage, "total_tokens", None),
-                    "prompt_tokens": getattr(usage, "prompt_tokens", None),
-                    "completion_tokens": getattr(usage, "completion_tokens", None),
-                    "requests": getattr(usage, "requests", None),
-                }
+            usage_info = self._extract_usage_info(result)
 
             # Build metadata
             metadata: dict[str, Any] = {

@@ -10,6 +10,7 @@ proper functionality and error handling.
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from pydantic_ai import RunUsage
 
 from mixseek.models.member_agent import (
     AgentType,
@@ -239,8 +240,8 @@ class TestWebSearchMemberAgent:
         agent._agent = MagicMock()
         mock_result = MagicMock()
         mock_result.output = "Research findings with citations"
-        mock_usage = MagicMock(total_tokens=300, prompt_tokens=100, completion_tokens=200)
-        mock_result.usage = MagicMock(return_value=mock_usage)
+        mock_usage = RunUsage(input_tokens=100, output_tokens=200, requests=1)
+        mock_result.usage = mock_usage
         agent._agent.run = AsyncMock(return_value=mock_result)
 
         result = await agent.execute("Research query")
@@ -249,6 +250,13 @@ class TestWebSearchMemberAgent:
         assert result.usage_info is not None
         assert "total_tokens" in result.usage_info
         assert result.usage_info["total_tokens"] == 300
+        # leader 側の集計 (input_tokens / output_tokens) が読むキーに実際の値が入る
+        assert result.usage_info["input_tokens"] == 100
+        assert result.usage_info["output_tokens"] == 200
+        assert result.usage_info["requests"] == 1
+        # 従来のキー名も互換のため同じ値で残す
+        assert result.usage_info["prompt_tokens"] == 100
+        assert result.usage_info["completion_tokens"] == 200
 
         # Should include agent type in metadata
         assert "model_id" in result.metadata

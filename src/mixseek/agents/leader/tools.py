@@ -100,7 +100,7 @@ def register_member_tools(
                     # Pydantic AI Agent にはエラー概念がないため常に SUCCESS
                     status = "SUCCESS"
                     error_message = None
-                    usage = result_obj.usage()
+                    usage = result_obj.usage
 
                 end_time = datetime.now(UTC)
                 execution_time_ms = (end_time - start_time).total_seconds() * 1000

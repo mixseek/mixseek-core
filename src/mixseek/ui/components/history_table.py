@@ -51,8 +51,8 @@ def render_history_table(entries: list[HistoryEntry], key: str = "history_select
     )
 
     # 選択された行からexecution_idを取得
-    if event.selection and event.selection.rows:  # type: ignore[attr-defined]
-        selected_row_index = event.selection.rows[0]  # type: ignore[attr-defined]
+    if event.selection and event.selection.rows:
+        selected_row_index = event.selection.rows[0]
         selected_execution_id: str = df.iloc[selected_row_index]["full_execution_id"]
         return selected_execution_id
 

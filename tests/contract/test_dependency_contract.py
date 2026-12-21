@@ -27,6 +27,13 @@ ALLOWED_UNDECLARED_MODULES = frozenset(
     }
 )
 
+# 宣言したメタパッケージが、同一バージョンに固定して引き込む実体のディストリビューション。
+# import 名はこの実体に紐づくため、メタパッケージの宣言で実体も宣言済みとみなす。
+META_PACKAGE_DISTRIBUTIONS = {
+    # logfire 5 以降は `logfire` がメタパッケージで、`import logfire` は `logfire-sdk` が提供する
+    "logfire": frozenset({"logfire-sdk"}),
+}
+
 
 def _normalize(name: str) -> str:
     """ディストリビューション名を PEP 503 に従って正規化する"""
@@ -44,7 +51,9 @@ def _declared_distributions() -> set[str]:
     for requirement in requirements:
         match = re.match(r"[A-Za-z0-9][A-Za-z0-9._-]*", requirement)
         assert match is not None, f"依存指定を解釈できません: {requirement}"
-        names.add(_normalize(match.group()))
+        name = _normalize(match.group())
+        names.add(name)
+        names.update(META_PACKAGE_DISTRIBUTIONS.get(name, ()))
     return names
 
 

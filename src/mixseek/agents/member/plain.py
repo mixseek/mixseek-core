@@ -110,15 +110,7 @@ class PlainMemberAgent(BaseMemberAgent):
             execution_time_ms = int((time.time() - start_time) * 1000)
 
             # Extract usage information if available
-            usage_info = {}
-            if hasattr(result, "usage"):
-                usage = result.usage()
-                usage_info = {
-                    "total_tokens": getattr(usage, "total_tokens", None),
-                    "prompt_tokens": getattr(usage, "prompt_tokens", None),
-                    "completion_tokens": getattr(usage, "completion_tokens", None),
-                    "requests": getattr(usage, "requests", None),
-                }
+            usage_info = self._extract_usage_info(result)
 
             # Build metadata
             metadata: dict[str, Any] = {

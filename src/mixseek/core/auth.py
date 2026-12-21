@@ -10,23 +10,31 @@ Requirements:
 """
 
 import os
-from dataclasses import fields, is_dataclass, replace
 from enum import Enum
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Literal
+from typing import Literal
 
-import httpx
+import httpx2
+import pydantic_ai
 from pydantic_ai.models.anthropic import AnthropicModel
 from pydantic_ai.models.google import GoogleModel
 from pydantic_ai.models.openai import OpenAIChatModel, OpenAIResponsesModel
 from pydantic_ai.models.test import TestModel
-from pydantic_ai.profiles import ModelProfile
 from pydantic_ai.providers.google import GoogleProvider
-from pydantic_ai.providers.grok import GrokProvider
+from pydantic_ai.providers.google_cloud import GoogleCloudProvider
+from pydantic_ai.providers.openai import OpenAIProvider
+
+# pydantic-ai 2.x は計装が無効な端末実行で初回にバナーを stderr へ出し、あわせてバージョン確認の通信を行う。
+# mixseek は CLI の出力を自前で管理するため無効化する。
+pydantic_ai.BANNER_ENABLED = False
 
 # Managed HTTP clients for cleanup
-_managed_http_clients: list[httpx.AsyncClient] = []
+_managed_http_clients: list[httpx2.AsyncClient] = []
+
+# xAI (Grok) の OpenAI 互換エンドポイント。pydantic-ai 2.x で GrokProvider が削除されたため、
+# OpenAIProvider に base_url を渡して接続する（xai-sdk への依存を増やさないため）。
+XAI_OPENAI_COMPATIBLE_BASE_URL = "https://api.x.ai/v1"
 
 
 class AuthProvider(Enum):
@@ -218,28 +226,8 @@ def validate_vertex_ai_credentials() -> None:
         )
 
 
-_SERVER_SIDE_TOOL_INVOCATIONS_FLAG = "google_supports_server_side_tool_invocations"
-
-
-def _disable_server_side_tool_invocations(profile: ModelProfile | None) -> ModelProfile | None:
-    """Return a copy of the profile with server-side tool invocations disabled.
-
-    pydantic-ai-slim 1.95-1.x sends `include_server_side_tool_invocations` for Gemini 3
-    based on the model name only, but google-genai rejects it in Vertex AI mode.
-    Fixed upstream only in 2.x (pydantic/pydantic-ai#6771); remove this when moving to 2.x.
-    Versions without the flag (< 1.95) get the profile unchanged.
-    """
-    if profile is None or not is_dataclass(profile):
-        return profile
-    if _SERVER_SIDE_TOOL_INVOCATIONS_FLAG not in {f.name for f in fields(profile)}:
-        return profile
-    # Pass the field by name: it does not exist in the locked version, so mypy cannot check it
-    changes: dict[str, Any] = {_SERVER_SIDE_TOOL_INVOCATIONS_FLAG: False}
-    return replace(profile, **changes)
-
-
 @lru_cache(maxsize=32)
-def _create_google_model_cached(model_name: str, provider_type: Literal["google-gla", "google-vertex"]) -> GoogleModel:
+def _create_google_model_cached(model_name: str, provider_type: Literal["google", "google-cloud"]) -> GoogleModel:
     """Create a cached GoogleModel instance with dedicated HTTP client.
 
     This function solves the HTTPClient sharing issue when multiple GoogleModel
@@ -249,7 +237,7 @@ def _create_google_model_cached(model_name: str, provider_type: Literal["google-
 
     Args:
         model_name: Base model name (e.g., "gemini-flash-lite-latest", "gemini-flash-lite-latest")
-        provider_type: Provider type ("google-gla" for Google AI, "google-vertex" for Vertex AI)
+        provider_type: Provider type ("google" for Google AI, "google-cloud" for Vertex AI)
 
     Returns:
         GoogleModel: Cached model instance with dedicated HTTP client
@@ -261,8 +249,8 @@ def _create_google_model_cached(model_name: str, provider_type: Literal["google-
         to HTTPClient conflicts in async execution.
     """
     # Create dedicated HTTP client with appropriate timeouts
-    http_client = httpx.AsyncClient(
-        timeout=httpx.Timeout(timeout=600, connect=5),
+    http_client = httpx2.AsyncClient(
+        timeout=httpx2.Timeout(timeout=600, connect=5),
         headers={"User-Agent": "mixseek-core/1.0"},
     )
 
@@ -270,16 +258,10 @@ def _create_google_model_cached(model_name: str, provider_type: Literal["google-
     _managed_http_clients.append(http_client)
 
     # Create GoogleProvider and GoogleModel with dedicated HTTP client
-    if provider_type == "google-vertex":
-        google_provider = GoogleProvider(vertexai=True, http_client=http_client)
-        return GoogleModel(
-            model_name,
-            provider=google_provider,
-            profile=lambda name: _disable_server_side_tool_invocations(google_provider.model_profile(name)),
-        )
-    # Omit vertexai: False is the default, and pydantic-ai-slim >= 1.97 deprecates passing it explicitly
-    google_provider = GoogleProvider(http_client=http_client)
-    return GoogleModel(model_name, provider=google_provider)
+    # Vertex AI は GoogleCloudProvider を使う（project / location / 認証情報は環境変数と ADC から解決される）
+    if provider_type == "google-cloud":
+        return GoogleModel(model_name, provider=GoogleCloudProvider(http_client=http_client))
+    return GoogleModel(model_name, provider=GoogleProvider(http_client=http_client))
 
 
 def validate_anthropic_credentials() -> None:
@@ -342,6 +324,14 @@ def validate_openai_credentials() -> None:
             AuthProvider.OPENAI,
             "Verify your OpenAI API key format",
         )
+
+
+def _create_grok_provider() -> OpenAIProvider:
+    """Create an OpenAI-compatible provider for xAI (Grok).
+
+    Call validate_grok_credentials() first: it guarantees GROK_API_KEY is set.
+    """
+    return OpenAIProvider(base_url=XAI_OPENAI_COMPATIBLE_BASE_URL, api_key=os.environ["GROK_API_KEY"])
 
 
 def validate_grok_credentials() -> None:
@@ -408,17 +398,16 @@ def create_authenticated_model(
         # Extract base model name (remove 'google:' / legacy 'google-gla:' prefix)
         base_model_name = model_id.partition(":")[2]
         # Use cached GoogleModel to prevent HTTPClient sharing issues
-        return _create_google_model_cached(base_model_name, "google-gla")
+        return _create_google_model_cached(base_model_name, "google")
 
     elif auth_provider == AuthProvider.VERTEX_AI:
         validate_vertex_ai_credentials()
         # Use explicit provider parameter instead of environment variable
-        # pydantic-ai's GoogleModel handles Vertex AI mode via provider="google-vertex"
         # No need to set GOOGLE_GENAI_USE_VERTEXAI environment variable
         # Remove 'google-cloud:' / legacy 'google-vertex:' prefix
         base_model_name = model_id.partition(":")[2]
         # Use cached GoogleModel to prevent HTTPClient sharing issues
-        return _create_google_model_cached(base_model_name, "google-vertex")
+        return _create_google_model_cached(base_model_name, "google-cloud")
 
     elif auth_provider == AuthProvider.OPENAI:
         validate_openai_credentials()
@@ -436,20 +425,16 @@ def create_authenticated_model(
         validate_grok_credentials()
         # Extract base model name (remove 'grok:' prefix)
         base_model_name = model_id.replace("grok:", "")
-        # Grok uses OpenAI-compatible API via GrokProvider
-        # validate_grok_credentials() ensures GROK_API_KEY is set
-        grok_api_key = os.getenv("GROK_API_KEY")
-        assert grok_api_key is not None  # Guaranteed by validate_grok_credentials()
-        grok_provider = GrokProvider(api_key=grok_api_key)
-        return OpenAIChatModel(base_model_name, provider=grok_provider)
+        # Grok uses xAI's OpenAI-compatible Chat Completions API
+        return OpenAIChatModel(base_model_name, provider=_create_grok_provider())
 
     elif auth_provider == AuthProvider.GROK_RESPONSES:
         validate_grok_credentials()
         # Extract base model name (remove 'grok-responses:' prefix)
         base_model_name = model_id.replace("grok-responses:", "")
         # Grok Responses API supports web_search and x_search tools
-        # Uses OpenAIResponsesModel with provider='grok'
-        return OpenAIResponsesModel(base_model_name, provider="grok")
+        # Uses OpenAIResponsesModel against xAI's OpenAI-compatible endpoint
+        return OpenAIResponsesModel(base_model_name, provider=_create_grok_provider())
 
     else:
         # This should never be reached due to detect_auth_provider validation
@@ -541,7 +526,7 @@ async def close_all_auth_clients() -> None:
     """Close all managed HTTP clients created by the auth module.
 
     This should be called during application shutdown to prevent resource leaks.
-    Closes all httpx.AsyncClient instances that were created by _create_google_model_cached
+    Closes all httpx2.AsyncClient instances that were created by _create_google_model_cached
     and clears the management list.
 
     Note:
@@ -568,13 +553,16 @@ def clear_auth_caches() -> None:
 
     This function should be called before asyncio.run() in contexts where
     the event loop may be recreated (e.g., Streamlit UI). It prevents
-    'Event loop is closed' errors caused by cached httpx clients holding
+    'Event loop is closed' errors caused by cached HTTP clients holding
     references to closed event loops.
 
     The function clears:
     - _create_google_model_cached LRU cache (GoogleModel instances)
-    - _managed_http_clients list (httpx.AsyncClient references)
-    - pydantic_ai's internal _cached_async_http_client
+    - _managed_http_clients list (httpx2.AsyncClient references)
+
+    pydantic-ai 2.x no longer keeps a process-wide cached HTTP client
+    (create_async_http_client() returns a new client each time), so there is
+    nothing to clear on the pydantic-ai side.
 
     Note:
         This is a synchronous function and can be called safely before
@@ -593,12 +581,3 @@ def clear_auth_caches() -> None:
     # Clear this repository's caches
     _create_google_model_cached.cache_clear()
     _managed_http_clients.clear()
-
-    # Clear pydantic_ai's cached HTTP client (also holds event loop references)
-    try:
-        from pydantic_ai.models import _cached_async_http_client
-
-        _cached_async_http_client.cache_clear()
-    except (ImportError, AttributeError):
-        # pydantic_ai API may change; gracefully handle missing cache
-        pass

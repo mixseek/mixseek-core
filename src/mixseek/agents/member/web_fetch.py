@@ -16,7 +16,12 @@ from typing import Any
 from pydantic_ai import Agent, IncompleteToolCall, WebFetchTool
 
 from mixseek.agents.member.base import BaseMemberAgent
-from mixseek.core.auth import AuthenticationError, create_authenticated_model
+from mixseek.core.auth import (
+    GOOGLE_AUTH_PROVIDERS,
+    MODEL_PREFIX_PROVIDERS,
+    AuthenticationError,
+    create_authenticated_model,
+)
 from mixseek.models.member_agent import MemberAgentConfig, MemberAgentResult, WebFetchToolConfig
 
 
@@ -48,13 +53,13 @@ class WebFetchMemberAgent(BaseMemberAgent):
 
         # Provider validation - only Anthropic and Google supported
         is_anthropic = config.model.startswith("anthropic:")
-        is_google = config.model.startswith("google-gla:") or config.model.startswith("google-vertex:")
+        is_google = MODEL_PREFIX_PROVIDERS.get(config.model.partition(":")[0]) in GOOGLE_AUTH_PROVIDERS
 
         if not (is_anthropic or is_google):
             raise ValueError(
                 f"Web Fetch Agent only supports Anthropic and Google models. "
                 f"Got: {config.model}. "
-                f"Use 'anthropic:claude-sonnet-4-5-20250929' or 'google-gla:gemini-flash-lite-latest'."
+                f"Use 'anthropic:claude-sonnet-4-5-20250929' or 'google:gemini-flash-lite-latest'."
             )
 
         # NO implicit fallbacks in authentication

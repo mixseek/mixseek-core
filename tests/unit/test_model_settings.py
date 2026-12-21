@@ -14,6 +14,8 @@ build_model_settings は TOML pass-through 設定 (model_settings / google_model
 from typing import Any, cast
 from unittest.mock import patch
 
+import pytest
+
 from mixseek.core.model_settings import build_model_settings
 
 
@@ -193,3 +195,20 @@ class TestCombinedScenarios:
         assert result["extra_headers"] == {"anthropic-beta": "interleaved-thinking-2025-05-14"}
         assert result["temperature"] == 0.5
         assert result["max_tokens"] == 4096
+
+
+class TestGoogleProviderPrefixAliases:
+    """新名称 (`google:` / `google-cloud:`) でも google_model_settings がマージされる。"""
+
+    @pytest.mark.parametrize(
+        "model_id",
+        [
+            "google:gemini-flash-latest",
+            "google-cloud:gemini-flash-latest",
+            "google-gla:gemini-flash-latest",
+            "google-vertex:gemini-flash-latest",
+        ],
+    )
+    def test_google_model_settings_merged(self, model_id: str) -> None:
+        result = build_model_settings(model_id=model_id, google_model_settings={"temperature": 0.3})
+        assert result["temperature"] == 0.3

@@ -31,7 +31,7 @@ Leader Agentは複数のMember Agentを統括し、タスクを分配・集約�
 | top_p | float \| None | None | TOML/定数 | team.leader.top_p | - | - | オプション | Top-pサンプリングパラメータ（0.0-1.0、Noneの場合はモデルデフォルト） |
 | seed | int \| None | None | TOML/定数 | team.leader.seed | - | - | オプション | ランダムシード（OpenAI/Geminiでサポート、Anthropicでは非サポート） |
 | model_settings | dict[str, Any] \| None | None | TOML/定数 | team.leader.model_settings | - | - | オプション | pydantic-ai `ModelSettings` (TypedDict) に素通しする dict。Provider 共通の追加設定を直接記述できる。`temperature` 等の個別フィールドが両方設定された場合は個別フィールドが優先 |
-| google_model_settings | dict[str, Any] \| None | None | TOML/定数 | team.leader.google_model_settings | - | - | オプション | pydantic-ai `GoogleModelSettings` (TypedDict) に素通しする dict。Google モデル（`google-gla:` / `google-vertex:`）のみ有効。他 Provider では警告ログを出し無視 |
+| google_model_settings | dict[str, Any] \| None | None | TOML/定数 | team.leader.google_model_settings | - | - | オプション | pydantic-ai `GoogleModelSettings` (TypedDict) に素通しする dict。Google モデル（`google:` / `google-cloud:`、旧名称 `google-gla:` / `google-vertex:` も可）のみ有効。他 Provider では警告ログを出し無視 |
 
 **設定例（TOML）**:
 ```toml

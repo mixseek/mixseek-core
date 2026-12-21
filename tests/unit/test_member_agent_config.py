@@ -71,6 +71,9 @@ class TestMemberAgentConfig:
             "google-gla:gemini-flash-lite-latest",
             "google-gla:gemini-flash-latest",
             "google-vertex:gemini-flash-lite-latest",
+            # Pydantic AI 2.x の新名称
+            "google:gemini-flash-lite-latest",
+            "google-cloud:gemini-flash-lite-latest",
         ]
 
         for model in valid_google_models:

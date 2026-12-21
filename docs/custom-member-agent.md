@@ -147,7 +147,8 @@ agent_class = "CustomLLMAgent"
 ```
 
 ```{note}
-ビルトインエージェント（`plain`, `web_search`, `code_execution`）では、標準のモデルプレフィックス（`google-gla:`, `google-vertex:`, `openai:`, `anthropic:`, `grok:`, `grok-responses:`）のみ使用可能です。
+ビルトインエージェント（`plain`, `web_search`, `code_execution`）では、標準のモデルプレフィックス（`google:`, `google-cloud:`, `openai:`, `anthropic:`, `grok:`, `grok-responses:`）のみ使用可能です。
+旧名称の `google-gla:` と `google-vertex:` も同じ意味で受け付けます。
 ```
 
 ## エラーハンドリング

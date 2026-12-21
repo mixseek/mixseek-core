@@ -434,7 +434,7 @@ class PlainAgent(BaseMemberAgent):
 
         # Usage記録
         usage = result.usage
-        self.record_usage(usage.total_tokens())
+        self.record_usage(usage.total_tokens)
 
         # 成功結果を返す
         return MemberAgentResult.success(
@@ -551,7 +551,8 @@ MixSeek-Coreでは、これらの機能を組み合わせて、効率的で柔�
 ## Pydantic AI 2.x への移行
 
 MixSeek-Core は Pydantic AI 2.x（`pydantic-ai-slim>=2.83.0`）を前提にしています。
-TOML 設定だけで使っている場合、書き換えは不要です。
+TOML 設定だけで使っている場合、モデル指定（`model`）の書き換えは不要です。
+ただし `google_model_settings` でサービスティアを指定している場合は、下記のとおりキー名の変更が必要です。
 カスタムエージェントなどで Pydantic AI の API を直接呼んでいる場合は、次の点を確認してください。
 
 | 項目 | 1.x | 2.x |
@@ -570,7 +571,18 @@ TOML 設定だけで使っている場合、書き換えは不要です。
   旧名称は `Unknown model` エラーになります。`create_authenticated_model()` を経由すると旧名称も使えます。
 
 `google_model_settings` は Pydantic AI の `GoogleModelSettings` に素通しされるため、キー名も 2.x に従います。
-`google_vertex_service_tier` と `google_service_tier` は `google_cloud_service_tier` に変わりました。
+サービスティアのキーは次のように変わりました。
+
+| 接続先 | 1.x のキー | 2.x のキー |
+| --- | --- | --- |
+| Vertex AI | `google_vertex_service_tier` | `google_cloud_service_tier` |
+| Gemini API | `google_service_tier` | `service_tier` |
+
+```{warning}
+旧キーはエラーにならず、指定が無いものとして扱われます。
+たとえば Vertex AI で `google_vertex_service_tier = "pt_only"`（予約容量のみ）を指定していた場合、
+2.x では既定の `pt_then_on_demand` で動作し、予約容量を超えた分がオンデマンド課金になります。
+```
 
 Logfire などへ送るスパンの形式も変わります。エージェント実行スパンのトークン数は
 `gen_ai.usage.*` ではなく `gen_ai.aggregated_usage.*` に記録されます（モデルリクエストのスパンは従来どおり）。

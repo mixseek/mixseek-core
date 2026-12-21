@@ -484,8 +484,11 @@ Execution Details:
   Max Tokens: 4096
   Usage:
     total_tokens: 1234
+    input_tokens: 890
+    output_tokens: 344
     prompt_tokens: 890
     completion_tokens: 344
+    requests: 1
 
 Message History:
 ----------------------------------------

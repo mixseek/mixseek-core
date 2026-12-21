@@ -69,6 +69,33 @@ class BaseMemberAgent(ABC):
         """
         pass
 
+    @staticmethod
+    def _extract_usage_info(result: Any) -> dict[str, Any]:
+        """Pydantic AI の実行結果から使用量を dict に変換する。
+
+        `input_tokens` / `output_tokens` は Leader Agent 側の集計が読むキー。
+        `prompt_tokens` / `completion_tokens` は従来の出力との互換のために同じ値で残す。
+
+        Args:
+            result: `Agent.run()` の戻り値。`usage` を持たない場合は空 dict を返す。
+
+        Returns:
+            使用量の dict（usage が無ければ空）
+        """
+        usage = getattr(result, "usage", None)
+        if usage is None:
+            return {}
+        input_tokens = getattr(usage, "input_tokens", None)
+        output_tokens = getattr(usage, "output_tokens", None)
+        return {
+            "total_tokens": getattr(usage, "total_tokens", None),
+            "input_tokens": input_tokens,
+            "output_tokens": output_tokens,
+            "prompt_tokens": input_tokens,
+            "completion_tokens": output_tokens,
+            "requests": getattr(usage, "requests", None),
+        }
+
     def _create_model_settings(self) -> ModelSettings:
         """Create ModelSettings from MemberAgentConfig.
 

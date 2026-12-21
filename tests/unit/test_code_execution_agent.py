@@ -11,6 +11,7 @@ from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from pydantic_ai import RunUsage
 
 from mixseek.models.member_agent import (
     AgentType,
@@ -243,7 +244,7 @@ class TestCodeExecutionMemberAgent:
         agent._agent = MagicMock()
         mock_result = MagicMock()
         mock_result.output = "Computed fibonacci(10) = 55"
-        mock_usage = MagicMock(total_tokens=400, prompt_tokens=150, completion_tokens=250)
+        mock_usage = RunUsage(input_tokens=150, output_tokens=250, requests=1)
         mock_result.usage = mock_usage
         agent._agent.run = AsyncMock(return_value=mock_result)
 
@@ -253,6 +254,13 @@ class TestCodeExecutionMemberAgent:
         assert result.usage_info is not None
         assert "total_tokens" in result.usage_info
         assert result.usage_info["total_tokens"] == 400
+        # leader 側の集計 (input_tokens / output_tokens) が読むキーに実際の値が入る
+        assert result.usage_info["input_tokens"] == 150
+        assert result.usage_info["output_tokens"] == 250
+        assert result.usage_info["requests"] == 1
+        # 従来のキー名も互換のため同じ値で残す
+        assert result.usage_info["prompt_tokens"] == 150
+        assert result.usage_info["completion_tokens"] == 250
 
         # Should include agent type in metadata
         assert "model_id" in result.metadata

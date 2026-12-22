@@ -1,11 +1,11 @@
 # Valid evaluator configuration for testing
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
 name = "clarity_coherence"
 weight = 0.4
-model = "anthropic:claude-sonnet-4-5-20250929"
+model = "anthropic:claude-sonnet-5-5"
 
 [[metrics]]
 name = "coverage"

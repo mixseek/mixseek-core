@@ -59,7 +59,7 @@ class TestCustomAgentE2E:
         toml_content = f"""[agent]
 name = "test-custom-agent"
 type = "custom"
-model = "anthropic:claude-3-5-haiku-20241022"
+model = "anthropic:claude-haiku-5-5"
 max_tokens = 1024
 description = "Test custom agent for integration testing"
 
@@ -115,7 +115,7 @@ agent_class = "TestCustomAgent"
             toml_content = """[agent]
 name = "test-module-agent"
 type = "custom"
-model = "anthropic:claude-3-5-haiku-20241022"
+model = "anthropic:claude-haiku-5-5"
 max_tokens = 1024
 description = "Test custom agent loaded from module"
 
@@ -158,7 +158,7 @@ agent_class = "TestCustomAgent"
         toml_content = f"""[agent]
 name = "test-path-config"
 type = "custom"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 max_tokens = 2048
 description = "Test custom agent config with path"
 
@@ -184,7 +184,7 @@ agent_class = "TestCustomAgent"
         assert config.plugin.agent_module is None
 
         # Verify other config fields
-        assert config.model == "google-gla:gemini-flash-lite-latest"
+        assert config.model == "google:gemini-flash-lite-latest"
         assert config.max_tokens == 2048
 
     @pytest.mark.integration
@@ -197,7 +197,7 @@ agent_class = "TestCustomAgent"
         toml_content = """[agent]
 name = "test-module-config"
 type = "custom"
-model = "anthropic:claude-3-5-haiku-20241022"
+model = "anthropic:claude-haiku-5-5"
 max_tokens = 4096
 description = "Test custom agent config with agent_module"
 
@@ -223,7 +223,7 @@ agent_class = "MyCustomAgent"
         assert config.plugin.path is None
 
         # Verify other config fields
-        assert config.model == "anthropic:claude-3-5-haiku-20241022"
+        assert config.model == "anthropic:claude-haiku-5-5"
         assert config.max_tokens == 4096
 
     @pytest.mark.integration
@@ -271,7 +271,7 @@ class Agent2(BaseMemberAgent):
         toml1_content = f"""[agent]
 name = "agent-one"
 type = "custom"
-model = "anthropic:claude-3-5-haiku-20241022"
+model = "anthropic:claude-haiku-5-5"
 max_tokens = 1024
 
 [agent.system_instruction]
@@ -287,7 +287,7 @@ agent_class = "Agent1"
         toml2_content = f"""[agent]
 name = "agent-two"
 type = "custom"
-model = "anthropic:claude-3-5-haiku-20241022"
+model = "anthropic:claude-haiku-5-5"
 max_tokens = 1024
 
 [agent.system_instruction]

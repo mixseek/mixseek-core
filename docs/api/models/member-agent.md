@@ -24,7 +24,7 @@ Member Agentシステムは、設定、実行結果、リソース管理など�
 
 **モデル設定** (デフォルト値あり):
 
-- `model: str` - Pydantic AIモデル識別子（デフォルト: "google-gla:gemini-flash-lite-latest"）
+- `model: str` - Pydantic AIモデル識別子（デフォルト: "google:gemini-flash-lite-latest"）
 - `temperature: float | None` - 応答のランダム性（0.0-2.0、デフォルト: None = モデルのデフォルト値を使用）
 - `max_tokens: int | None` - 最大トークン数（> 0、デフォルト: None = モデルのデフォルト値を使用）
 - `stop_sequences: list[str] | None` - 生成を停止するシーケンスのリスト（デフォルト: None）
@@ -45,7 +45,7 @@ Member Agentシステムは、設定、実行結果、リソース管理など�
 
 #### バリデーション
 
-- `model`: モデル識別子の形式検証（`google-gla:`, `openai:`, `anthropic:` プレフィックス）
+- `model`: モデル識別子の形式検証（`google:`, `openai:`, `anthropic:` プレフィックス）
 - `temperature`: 0.0-2.0の範囲（Noneも許可）
 - `max_tokens`: > 0（Noneも許可、上限なし）
 - `top_p`: 0.0-1.0の範囲（Noneも許可）
@@ -58,7 +58,7 @@ from mixseek.models.member_agent import MemberAgentConfig, AgentType
 config = MemberAgentConfig(
     name="my-agent",
     type=AgentType.PLAIN,
-    model="google-gla:gemini-flash-lite-latest",
+    model="google:gemini-flash-lite-latest",
     temperature=0.7,  # Optional: None uses model default
     max_tokens=4096,  # Optional: None uses model default
     stop_sequences=["END", "STOP"],  # Optional
@@ -348,7 +348,7 @@ print(str(agent_type))  # "plain"
 [agent]
 name = "my-agent"
 type = "plain"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.2
 max_tokens = 2048
 description = "General purpose assistant"

@@ -12,5 +12,5 @@ model = "openai:gpt-4o"
 # temperature will use default (None)
 
 [MemberAgentSettings]
-# model will use default (anthropic:claude-sonnet-4-5)
+# model will use default (anthropic:claude-sonnet-5-5)
 timeout_seconds = 200

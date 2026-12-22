@@ -24,7 +24,7 @@ async def test_plain_member_agent_captures_all_messages() -> None:
     config = MemberAgentConfig(
         name="test_plain_agent",
         type=AgentType.PLAIN,
-        model="google-gla:gemini-flash-lite-latest",
+        model="google:gemini-flash-lite-latest",
         temperature=0.7,
         max_tokens=512,
         system_instruction="You are a test agent. Respond concisely.",
@@ -78,7 +78,7 @@ async def test_web_search_member_agent_captures_all_messages() -> None:
     config = MemberAgentConfig(
         name="test_web_search_agent",
         type=AgentType.WEB_SEARCH,
-        model="google-gla:gemini-flash-lite-latest",
+        model="google:gemini-flash-lite-latest",
         temperature=0.7,
         max_tokens=512,
         system_instruction="You are a web search agent. Respond concisely.",
@@ -128,7 +128,7 @@ async def test_code_execution_member_agent_captures_all_messages() -> None:
     config = MemberAgentConfig(
         name="test_code_execution_agent",
         type=AgentType.CODE_EXECUTION,
-        model="anthropic:claude-sonnet-4-5-20250929",  # Use Anthropic model
+        model="anthropic:claude-sonnet-5-5",  # Use Anthropic model
         temperature=0.7,
         max_tokens=512,
         system_instruction="You are a code execution agent. Respond concisely.",
@@ -146,7 +146,7 @@ async def test_code_execution_member_agent_captures_all_messages() -> None:
         ),
         ModelResponse(
             parts=[TextPart(content="4")],
-            model_name="claude-sonnet-4-5-20250929",
+            model_name="claude-sonnet-5-5",
         ),
     ]
 
@@ -177,7 +177,7 @@ async def test_member_agent_all_messages_includes_system_prompt() -> None:
     config = MemberAgentConfig(
         name="test_agent",
         type=AgentType.PLAIN,
-        model="google-gla:gemini-flash-lite-latest",
+        model="google:gemini-flash-lite-latest",
         temperature=0.7,
         max_tokens=512,
         system_instruction="UNIQUE_SYSTEM_PROMPT_FOR_TESTING",
@@ -233,7 +233,7 @@ async def test_member_agent_all_messages_includes_user_prompt() -> None:
     config = MemberAgentConfig(
         name="test_agent",
         type=AgentType.PLAIN,
-        model="google-gla:gemini-flash-lite-latest",
+        model="google:gemini-flash-lite-latest",
         temperature=0.7,
         max_tokens=512,
         system_instruction="You are a test agent.",
@@ -287,7 +287,7 @@ async def test_member_agent_all_messages_includes_model_response() -> None:
     config = MemberAgentConfig(
         name="test_agent",
         type=AgentType.PLAIN,
-        model="google-gla:gemini-flash-lite-latest",
+        model="google:gemini-flash-lite-latest",
         temperature=0.7,
         max_tokens=512,
         system_instruction="You are a test agent.",
@@ -338,7 +338,7 @@ async def test_member_agent_error_case_captures_all_messages() -> None:
     config = MemberAgentConfig(
         name="test_agent",
         type=AgentType.PLAIN,
-        model="google-gla:gemini-flash-lite-latest",
+        model="google:gemini-flash-lite-latest",
         temperature=0.7,
         max_tokens=512,
         system_instruction="You are a test agent.",

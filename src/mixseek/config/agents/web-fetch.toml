@@ -2,7 +2,7 @@
 [agent]
 name = "web-fetch"
 type = "web_fetch"
-model = "anthropic:claude-sonnet-4-5-20250929"
+model = "anthropic:claude-sonnet-5-5"
 temperature = 0.2
 max_tokens = 4096
 tool_description = "Agent for fetching and analyzing web page content from URLs"

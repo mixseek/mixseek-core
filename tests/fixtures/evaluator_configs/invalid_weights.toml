@@ -1,5 +1,5 @@
 # Invalid configuration - weights sum to 1.3 instead of 1.0
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]

@@ -39,7 +39,7 @@ class TestCustomAgentType:
         config = MemberAgentConfig(
             name="my-custom-agent",
             type="custom",  # Custom string type
-            model="google-gla:gemini-flash-lite-latest",
+            model="google:gemini-flash-lite-latest",
             system_instruction="Custom agent instructions.",
         )
 
@@ -64,7 +64,7 @@ class TestCustomAgentType:
         config = MemberAgentConfig(
             name="my-custom-agent",
             type="custom",
-            model="google-gla:gemini-flash-lite-latest",
+            model="google:gemini-flash-lite-latest",
             system_instruction="Custom agent instructions.",
         )
 
@@ -86,7 +86,7 @@ class TestCustomAgentType:
         config = MemberAgentConfig(
             name="my-custom-agent",
             type="custom",
-            model="google-gla:gemini-flash-lite-latest",
+            model="google:gemini-flash-lite-latest",
             system_instruction="Custom agent instructions.",
         )
 
@@ -117,7 +117,7 @@ class TestCustomAgentType:
         config = MemberAgentConfig(
             name="my-custom-agent",
             type=custom_type,
-            model="google-gla:gemini-flash-lite-latest",
+            model="google:gemini-flash-lite-latest",
             system_instruction="Custom instructions",
         )
 
@@ -133,7 +133,7 @@ class TestCustomAgentType:
         config = MemberAgentConfig(
             name="my-agent",
             type="unregistered_custom_type",
-            model="google-gla:gemini-flash-lite-latest",
+            model="google:gemini-flash-lite-latest",
             system_instruction="Test instructions.",
         )
 
@@ -158,7 +158,7 @@ class TestCustomAgentType:
         """Test that builtin agents reject non-standard model prefixes.
 
         Builtin agents (plain, web_search, code_execution) must use standard
-        prefixes: google-gla:, google-vertex:, openai:, anthropic:, grok:, grok-responses:
+        prefixes: google:, google-cloud:, openai:, anthropic:, grok:, grok-responses:
         """
         with pytest.raises(ValidationError) as exc_info:
             MemberAgentConfig(

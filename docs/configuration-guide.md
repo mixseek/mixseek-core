@@ -116,7 +116,7 @@ Configuration Manager で管理される主要な設定スキーマ：
 ```bash
 MIXSEEK_WORKSPACE=/home/dev/mixseek-workspace
 MIXSEEK_LEADER__TIMEOUT_SECONDS=120
-MIXSEEK_LEADER__MODEL=google-gla:gemini-flash-lite-latest
+MIXSEEK_LEADER__MODEL=google:gemini-flash-lite-latest
 ```
 
 **本番環境** (`.env.prod`):
@@ -124,7 +124,7 @@ MIXSEEK_LEADER__MODEL=google-gla:gemini-flash-lite-latest
 ```bash
 MIXSEEK_WORKSPACE=/var/mixseek/workspace
 MIXSEEK_LEADER__TIMEOUT_SECONDS=600
-MIXSEEK_LEADER__MODEL=anthropic:claude-sonnet-4-5
+MIXSEEK_LEADER__MODEL=anthropic:claude-sonnet-5-5
 ```
 
 実行時に環境変数ファイルを切り替え：
@@ -149,7 +149,7 @@ test:
   variables:
     MIXSEEK_WORKSPACE: /builds/workspace
     MIXSEEK_LEADER__TIMEOUT_SECONDS: "300"
-    MIXSEEK_LEADER__MODEL: "google-gla:gemini-flash-lite-latest"
+    MIXSEEK_LEADER__MODEL: "google:gemini-flash-lite-latest"
   script:
     - mixseek team "テストタスク" --config team.toml
 ```
@@ -349,7 +349,7 @@ export MIXSEEK_WORKSPACE=/path/to/workspace
 # ネストされた設定
 export MIXSEEK_LEADER__MODEL=openai:gpt-4o
 export MIXSEEK_LEADER__TIMEOUT_SECONDS=600
-export MIXSEEK_MEMBER__MODEL=google-gla:gemini-flash-lite-latest
+export MIXSEEK_MEMBER__MODEL=google:gemini-flash-lite-latest
 ```
 
 ### .env ファイル

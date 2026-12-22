@@ -47,7 +47,7 @@ class TestMemberAgentConfig:
         return {
             "name": "test-agent",
             "type": AgentType.PLAIN,
-            "model": "google-gla:gemini-flash-lite-latest",
+            "model": "google:gemini-flash-lite-latest",
             "system_instruction": "Test system_instruction with minimum length.",
         }
 
@@ -58,7 +58,7 @@ class TestMemberAgentConfig:
 
         assert config.name == "test-agent"
         assert config.type == AgentType.PLAIN
-        assert config.model == "google-gla:gemini-flash-lite-latest"
+        assert config.model == "google:gemini-flash-lite-latest"
         assert config.temperature is None  # Default (uses model default)
         assert config.max_tokens is None  # Default (uses model default)
 
@@ -68,12 +68,12 @@ class TestMemberAgentConfig:
 
         # Valid Google Gemini models
         valid_google_models = [
-            "google-gla:gemini-flash-lite-latest",
-            "google-gla:gemini-flash-latest",
-            "google-vertex:gemini-flash-lite-latest",
-            # Pydantic AI 2.x の新名称
             "google:gemini-flash-lite-latest",
+            "google:gemini-flash-latest",
             "google-cloud:gemini-flash-lite-latest",
+            # 旧名称も同じ意味で受け付ける
+            "google-gla:gemini-flash-lite-latest",
+            "google-vertex:gemini-flash-lite-latest",
         ]
 
         for model in valid_google_models:
@@ -92,7 +92,7 @@ class TestMemberAgentConfig:
         # Valid Anthropic models
         valid_anthropic_models = [
             "anthropic:claude-3-5-sonnet-20241022",
-            "anthropic:claude-3-5-haiku-20241022",
+            "anthropic:claude-haiku-5-5",
             "anthropic:claude-3-opus-20240229",
         ]
 
@@ -204,7 +204,7 @@ class TestMemberAgentConfig:
         # system_instruction is also optional (str | None = None)
         # Only name and type are truly required
         config = MemberAgentConfig(name="test", type=AgentType.PLAIN)
-        assert config.model == "google-gla:gemini-flash-lite-latest"  # Uses default
+        assert config.model == "google:gemini-flash-lite-latest"  # Uses default
         assert config.system_instruction is None  # Uses default None
 
     def test_system_instruction_string_format(self) -> None:

@@ -538,7 +538,7 @@ class ConfigurationManager:
             ...     Path("configs/evaluator.toml")
             ... )
             >>> print(evaluator_settings.default_model)
-            'anthropic:claude-sonnet-4-5-20250929'
+            'anthropic:claude-sonnet-5-5'
             >>> # トレース情報を取得
             >>> trace_info = getattr(evaluator_settings, "__source_traces__", {})
             >>> if "default_model" in trace_info:
@@ -650,7 +650,7 @@ class ConfigurationManager:
             ...     Path("configs/judgment.toml")
             ... )
             >>> print(judgment_settings.model)
-            'google-gla:gemini-flash-lite-latest'
+            'google:gemini-flash-lite-latest'
             >>> # トレース情報を取得
             >>> trace_info = getattr(judgment_settings, "__source_traces__", {})
             >>> if "model" in trace_info:

@@ -40,7 +40,7 @@ team_name = "Test Team"
 [[team.members]]
 agent_name = "plain-agent"
 agent_type = "plain"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.2
 max_tokens = 4096
 tool_description = "Plain agent"
@@ -89,7 +89,7 @@ class TestMemberAgentMigration:
 [agent]
 name = "plain-agent"
 type = "plain"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.2
 max_tokens = 4096
 
@@ -121,7 +121,7 @@ text = "You are a plain agent."
 [agent]
 name = "test-agent"
 type = "plain"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 
 [agent.system_instruction]
 text = "Test instruction"
@@ -158,7 +158,7 @@ text = "Test instruction"
 [agent]
 name = "test-agent"
 type = "plain"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 """
         )
 
@@ -185,7 +185,7 @@ class TestEvaluatorMigration:
         evaluator_toml.write_text(
             """
 [llm_default]
-model = "anthropic:claude-sonnet-4-5-20250929"
+model = "anthropic:claude-sonnet-5-5"
 temperature = 0.0
 max_tokens = 2000
 max_retries = 3
@@ -201,7 +201,7 @@ weight = 0.4
         evaluator_settings = manager.load_evaluation_settings(Path("configs/evaluator.toml"))
 
         # Assert: Settings loaded correctly
-        assert evaluator_settings.default_model == "anthropic:claude-sonnet-4-5-20250929"
+        assert evaluator_settings.default_model == "anthropic:claude-sonnet-5-5"
         assert evaluator_settings.temperature == 0.0
         assert evaluator_settings.max_tokens == 2000
         assert len(evaluator_settings.metrics) == 1
@@ -219,7 +219,7 @@ weight = 0.4
         evaluator_toml.write_text(
             """
 [llm_default]
-model = "anthropic:claude-sonnet-4-5-20250929"
+model = "anthropic:claude-sonnet-5-5"
 temperature = 0.5
 max_tokens = 4000
 max_retries = 2
@@ -234,7 +234,7 @@ weight = 1.0
         evaluation_config = EvaluationConfig.from_toml_file(workspace)
 
         # Assert: Legacy API still works
-        assert evaluation_config.llm_default.model == "anthropic:claude-sonnet-4-5-20250929"
+        assert evaluation_config.llm_default.model == "anthropic:claude-sonnet-5-5"
         assert evaluation_config.llm_default.temperature == 0.5
 
 
@@ -303,7 +303,7 @@ team_name = "Legacy Team"
 [[team.members]]
 agent_name = "agent1"
 agent_type = "plain"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.2
 max_tokens = 4096
 tool_description = "Agent 1"

@@ -29,7 +29,7 @@ class TestPerformanceLatency:
     async def test_evaluation_completes_within_30_seconds(self, tmp_path: Path, mock_all_api_keys: None) -> None:
         """Test that evaluation of short input (<2000 chars) completes within 30 seconds."""
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
@@ -131,7 +131,7 @@ weight = 0.3
     async def test_evaluation_time_scales_with_input_length(self, tmp_path: Path, mock_all_api_keys: None) -> None:
         """Test that evaluation time increases reasonably with input length."""
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
@@ -194,7 +194,7 @@ class TestPerformanceConsistency:
     async def test_score_consistency_meets_5_percent_threshold(self, tmp_path: Path, mock_all_api_keys: None) -> None:
         """Test that variance in scores is < 5% across 10 evaluations."""
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
@@ -284,7 +284,7 @@ weight = 0.5
     async def test_individual_metric_consistency(self, tmp_path: Path, mock_all_api_keys: None) -> None:
         """Test consistency for each individual metric."""
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
@@ -357,7 +357,7 @@ weight = 0.33
     async def test_overall_score_calculation_consistency(self, tmp_path: Path, mock_all_api_keys: None) -> None:
         """Test that overall score calculation is deterministic given same metric scores."""
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]

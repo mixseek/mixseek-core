@@ -23,12 +23,12 @@ class TestBuildModelSettingsEmpty:
     """空入力時の挙動。"""
 
     def test_no_inputs_returns_empty(self) -> None:
-        result = build_model_settings(model_id="google-gla:gemini-flash-latest")
+        result = build_model_settings(model_id="google:gemini-flash-latest")
         assert result == {}
 
     def test_only_none_inputs_returns_empty(self) -> None:
         result = build_model_settings(
-            model_id="anthropic:claude-sonnet-4-5",
+            model_id="anthropic:claude-sonnet-5-5",
             model_settings=None,
             google_model_settings=None,
             temperature=None,
@@ -46,7 +46,7 @@ class TestIndividualFields:
 
     def test_all_individual_fields_set(self) -> None:
         result = build_model_settings(
-            model_id="anthropic:claude-sonnet-4-5",
+            model_id="anthropic:claude-sonnet-5-5",
             temperature=0.7,
             max_tokens=1024,
             stop_sequences=["END"],
@@ -88,7 +88,7 @@ class TestMergeOrder:
 
     def test_individual_field_overrides_model_settings(self) -> None:
         result = build_model_settings(
-            model_id="anthropic:claude-sonnet-4-5",
+            model_id="anthropic:claude-sonnet-5-5",
             model_settings={"temperature": 0.5, "max_tokens": 1000},
             temperature=0.0,
         )
@@ -97,7 +97,7 @@ class TestMergeOrder:
 
     def test_google_model_settings_overrides_model_settings_on_google(self) -> None:
         result = build_model_settings(
-            model_id="google-gla:gemini-flash-latest",
+            model_id="google:gemini-flash-latest",
             model_settings={"temperature": 0.5},
             google_model_settings={"temperature": 0.3},
         )
@@ -106,7 +106,7 @@ class TestMergeOrder:
 
     def test_individual_field_overrides_google_model_settings(self) -> None:
         result = build_model_settings(
-            model_id="google-gla:gemini-flash-latest",
+            model_id="google:gemini-flash-latest",
             model_settings={"temperature": 0.5},
             google_model_settings={"temperature": 0.3},
             temperature=0.0,
@@ -119,7 +119,7 @@ class TestGoogleModelSettings:
 
     def test_google_gla_applies_google_settings(self) -> None:
         result = build_model_settings(
-            model_id="google-gla:gemini-flash-latest",
+            model_id="google:gemini-flash-latest",
             google_model_settings={"google_thinking_config": {"thinking_level": "HIGH"}},
         )
         # google_thinking_config は GoogleModelSettings 固有キーのため、
@@ -128,7 +128,7 @@ class TestGoogleModelSettings:
 
     def test_google_vertex_applies_google_settings(self) -> None:
         result = build_model_settings(
-            model_id="google-vertex:gemini-flash-latest",
+            model_id="google-cloud:gemini-flash-latest",
             google_model_settings={"google_thinking_config": {"include_thoughts": True}},
         )
         assert cast(dict[str, Any], result)["google_thinking_config"] == {"include_thoughts": True}
@@ -136,7 +136,7 @@ class TestGoogleModelSettings:
     def test_non_google_model_warns_and_ignores(self) -> None:
         with patch("mixseek.core.model_settings.logger") as mock_logger:
             result = build_model_settings(
-                model_id="anthropic:claude-sonnet-4-5",
+                model_id="anthropic:claude-sonnet-5-5",
                 google_model_settings={"google_thinking_config": {"thinking_level": "HIGH"}},
             )
         assert result == {}, "非 Google モデルでは google_model_settings は無視される"
@@ -170,7 +170,7 @@ class TestCombinedScenarios:
     def test_thinking_on_google_with_individual_fields(self) -> None:
         """Google モデルで Thinking を有効化しつつ個別 temperature/max_tokens を指定。"""
         result = build_model_settings(
-            model_id="google-gla:gemini-flash-latest",
+            model_id="google:gemini-flash-latest",
             model_settings={"parallel_tool_calls": True},
             google_model_settings={
                 "google_thinking_config": {"thinking_level": "HIGH", "include_thoughts": True},
@@ -187,7 +187,7 @@ class TestCombinedScenarios:
     def test_model_settings_only_on_non_google(self) -> None:
         """Anthropic モデルで model_settings + 個別フィールド。"""
         result = build_model_settings(
-            model_id="anthropic:claude-sonnet-4-5",
+            model_id="anthropic:claude-sonnet-5-5",
             model_settings={"extra_headers": {"anthropic-beta": "interleaved-thinking-2025-05-14"}},
             temperature=0.5,
             max_tokens=4096,

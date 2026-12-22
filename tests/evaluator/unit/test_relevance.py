@@ -57,7 +57,7 @@ class TestRelevance:
         result = await metric.evaluate(
             user_query="What is Python?",
             submission="Python is a high-level programming language created by Guido van Rossum...",
-            model="anthropic:claude-sonnet-4-5-20250929",
+            model="anthropic:claude-sonnet-5-5",
             prompt_builder_settings=PromptBuilderSettings(),
         )
 
@@ -76,7 +76,7 @@ class TestRelevance:
         metric = Relevance()
         user_query = "What is Python?"
         submission = "Python is a programming language"
-        model = "google-gla:gemini-flash-lite-latest"
+        model = "google:gemini-flash-lite-latest"
 
         await metric.evaluate(
             user_query=user_query,
@@ -104,9 +104,9 @@ class TestRelevance:
 
         metric = Relevance()
         models = [
-            "anthropic:claude-sonnet-4-5-20250929",
+            "anthropic:claude-sonnet-5-5",
             "openai:gpt-5",
-            "google-gla:gemini-flash-lite-latest",
+            "google:gemini-flash-lite-latest",
         ]
 
         for model in models:

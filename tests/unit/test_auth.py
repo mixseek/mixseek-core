@@ -39,13 +39,13 @@ class TestAuthProvider:
     """Test authentication provider detection."""
 
     def test_detect_google_ai_provider(self) -> None:
-        """Test detection of Google AI provider with google-gla: prefix."""
-        provider = detect_auth_provider("google-gla:gemini-flash-lite-latest")
+        """Test detection of Google AI provider with google: prefix."""
+        provider = detect_auth_provider("google:gemini-flash-lite-latest")
         assert provider == AuthProvider.GOOGLE_AI
 
     def test_detect_vertex_ai_provider(self) -> None:
-        """Test detection of Vertex AI provider with google-vertex: prefix."""
-        provider = detect_auth_provider("google-vertex:gemini-flash-lite-latest")
+        """Test detection of Vertex AI provider with google-cloud: prefix."""
+        provider = detect_auth_provider("google-cloud:gemini-flash-lite-latest")
         assert provider == AuthProvider.VERTEX_AI
 
     def test_detect_openai_provider(self) -> None:
@@ -55,7 +55,7 @@ class TestAuthProvider:
 
     def test_detect_anthropic_provider(self) -> None:
         """Test detection of Anthropic provider with anthropic: prefix."""
-        provider = detect_auth_provider("anthropic:claude-sonnet-4-5-20250929")
+        provider = detect_auth_provider("anthropic:claude-sonnet-5-5")
         assert provider == AuthProvider.ANTHROPIC
 
     def test_detect_grok_provider(self) -> None:
@@ -270,7 +270,7 @@ class TestAuthenticatedModelCreation:
         mock_test_instance = MagicMock()
         mock_test_model.return_value = mock_test_instance
 
-        model = create_authenticated_model("google-gla:gemini-flash-lite-latest")
+        model = create_authenticated_model("google:gemini-flash-lite-latest")
 
         assert model == mock_test_instance
         mock_test_model.assert_called_once()
@@ -288,7 +288,7 @@ class TestAuthenticatedModelCreation:
         mock_cached_model.return_value = mock_model_instance
 
         with patch.dict(os.environ, {"GOOGLE_GENAI_USE_VERTEXAI": "false"}, clear=True):
-            model = create_authenticated_model("google-gla:gemini-flash-lite-latest")
+            model = create_authenticated_model("google:gemini-flash-lite-latest")
 
             assert model == mock_model_instance
             mock_validate_creds.assert_called_once()
@@ -302,7 +302,7 @@ class TestAuthenticatedModelCreation:
         # Test with missing credentials to trigger actual authentication error
         with patch.dict(os.environ, {"GOOGLE_GENAI_USE_VERTEXAI": "false"}, clear=True):
             with pytest.raises(AuthenticationError) as exc_info:
-                create_authenticated_model("google-gla:gemini-flash-lite-latest")
+                create_authenticated_model("google:gemini-flash-lite-latest")
 
             assert "GOOGLE_API_KEY environment variable not found" in str(exc_info.value)
             assert exc_info.value.provider == AuthProvider.GOOGLE_AI
@@ -313,13 +313,13 @@ class TestAuthenticatedModelCreation:
     def test_create_authenticated_model_vertex_ai_success(
         self, mock_cached_model: Any, mock_validate_creds: Any, mock_validate_test: Any
     ) -> None:
-        """Test successful Vertex AI model creation with google-vertex: prefix."""
+        """Test successful Vertex AI model creation with google-cloud: prefix."""
         mock_validate_test.return_value = False
         mock_validate_creds.return_value = None  # Success
         mock_model_instance = MagicMock()
         mock_cached_model.return_value = mock_model_instance
 
-        model = create_authenticated_model("google-vertex:gemini-flash-lite-latest")
+        model = create_authenticated_model("google-cloud:gemini-flash-lite-latest")
 
         assert model == mock_model_instance
         mock_validate_creds.assert_called_once()
@@ -373,7 +373,7 @@ class TestAuthInfo:
         """Test auth info in test environment."""
         mock_validate_test.return_value = True
 
-        info = get_auth_info("google-gla:gemini-flash-lite-latest")
+        info = get_auth_info("google:gemini-flash-lite-latest")
 
         assert info["provider"] == "test_model"
         assert info["environment"] == "test"
@@ -385,7 +385,7 @@ class TestAuthInfo:
         mock_validate_test.return_value = False
 
         with patch.dict(os.environ, {"GOOGLE_API_KEY": "test-key"}, clear=True):
-            info = get_auth_info("google-gla:gemini-flash-lite-latest")
+            info = get_auth_info("google:gemini-flash-lite-latest")
 
             assert info["provider"] == "google_ai"
             assert info["environment"] == "production"
@@ -397,7 +397,7 @@ class TestAuthInfo:
         mock_validate_test.return_value = False
 
         with patch.dict(os.environ, {}, clear=True):
-            info = get_auth_info("google-gla:gemini-flash-lite-latest")
+            info = get_auth_info("google:gemini-flash-lite-latest")
 
             assert info["provider"] == "google_ai"
             assert info["environment"] == "production"
@@ -409,7 +409,7 @@ class TestAuthInfo:
         mock_validate_test.return_value = False
 
         with patch.dict(os.environ, {"GOOGLE_APPLICATION_CREDENTIALS": "/path/to/creds.json"}, clear=True):
-            info = get_auth_info("google-vertex:gemini-flash-lite-latest")
+            info = get_auth_info("google-cloud:gemini-flash-lite-latest")
 
             assert info["provider"] == "vertex_ai"
             assert info["environment"] == "production"
@@ -449,7 +449,7 @@ class TestConstitutionalCompliance:
         with patch.dict(os.environ, {}, clear=True):
             # This should raise an authentication error, NOT silently use TestModel
             with pytest.raises(AuthenticationError) as exc_info:
-                create_authenticated_model("google-gla:gemini-flash-lite-latest")
+                create_authenticated_model("google:gemini-flash-lite-latest")
 
             assert "GOOGLE_API_KEY environment variable not found" in str(exc_info.value)
 
@@ -458,7 +458,7 @@ class TestConstitutionalCompliance:
         with patch.dict(os.environ, {}, clear=True):
             # This should raise an authentication error, NOT silently use TestModel
             with pytest.raises(AuthenticationError) as exc_info:
-                create_authenticated_model("google-vertex:gemini-flash-lite-latest")
+                create_authenticated_model("google-cloud:gemini-flash-lite-latest")
 
             assert "GOOGLE_APPLICATION_CREDENTIALS environment variable not found" in str(exc_info.value)
 
@@ -466,7 +466,7 @@ class TestConstitutionalCompliance:
         """Test that authentication errors are explicitly propagated."""
         with patch.dict(os.environ, {}, clear=True):
             with pytest.raises(AuthenticationError) as exc_info:
-                create_authenticated_model("google-gla:gemini-flash-lite-latest")
+                create_authenticated_model("google:gemini-flash-lite-latest")
 
             # Verify proper error type and message
             assert isinstance(exc_info.value, AuthenticationError)
@@ -478,21 +478,21 @@ class TestConstitutionalCompliance:
         # First test: TestModel allowed in test environment
         mock_validate_test.return_value = True
         # Should create TestModel instance (mocked)
-        create_authenticated_model("google-gla:gemini-flash-lite-latest")
+        create_authenticated_model("google:gemini-flash-lite-latest")
 
         # Second test: TestModel forbidden in production
         mock_validate_test.return_value = False
         with patch.dict(os.environ, {}, clear=True):
             with pytest.raises(AuthenticationError):
-                create_authenticated_model("google-gla:gemini-flash-lite-latest")
+                create_authenticated_model("google:gemini-flash-lite-latest")
 
     def test_no_silent_error_handling(self) -> None:
         """Test that all authentication errors are raised, not silently handled."""
         error_scenarios: list[tuple[dict[str, str], str]] = [
             # Missing Google API key
-            ({}, "google-gla:gemini-flash-lite-latest"),
+            ({}, "google:gemini-flash-lite-latest"),
             # Missing Vertex AI credentials
-            ({}, "google-vertex:gemini-flash-lite-latest"),
+            ({}, "google-cloud:gemini-flash-lite-latest"),
         ]
 
         for env_vars, model_id in error_scenarios:

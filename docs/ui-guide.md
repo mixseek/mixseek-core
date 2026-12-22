@@ -104,7 +104,7 @@ max_tokens = 4096
 
 [[member_agents]]
 agent_id = "coder"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 system_prompt = "You are a coding expert. Write clean, efficient code."
 temperature = 0.3
 max_tokens = 8192
@@ -113,7 +113,7 @@ max_tokens = 8192
 [[leader_agents]]
 agent_id = "coordinator"
 provider = "anthropic"
-model = "claude-sonnet-4-5"
+model = "claude-sonnet-5-5"
 system_prompt = "You are a team coordinator. Delegate tasks and synthesize results."
 temperature = 0.5
 max_tokens = 8192

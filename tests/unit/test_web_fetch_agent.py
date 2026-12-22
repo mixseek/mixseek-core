@@ -27,7 +27,7 @@ def web_fetch_agent_config_anthropic() -> MemberAgentConfig:
     return MemberAgentConfig(
         name="test-fetch-agent",
         type="web_fetch",
-        model="anthropic:claude-sonnet-4-5-20250929",
+        model="anthropic:claude-sonnet-5-5",
         system_instruction="Test instructions for web fetch agent behavior.",
         tool_settings=ToolSettings(
             web_fetch=WebFetchToolConfig(
@@ -45,7 +45,7 @@ def web_fetch_agent_config_google() -> MemberAgentConfig:
     return MemberAgentConfig(
         name="test-fetch-agent-google",
         type="web_fetch",
-        model="google-gla:gemini-flash-lite-latest",
+        model="google:gemini-flash-lite-latest",
         system_instruction="Test instructions for web fetch agent behavior.",
     )
 
@@ -301,7 +301,7 @@ class TestWebFetchMemberAgent:
         config = MemberAgentConfig(
             name="default-fetch-agent",
             type=AgentType.WEB_FETCH,
-            model="anthropic:claude-sonnet-4-5-20250929",
+            model="anthropic:claude-sonnet-5-5",
             system_instruction="Default web fetch instructions.",
         )
 
@@ -401,7 +401,7 @@ class TestWebFetchAgentFactory:
         config = MemberAgentConfig(
             name="factory-test-agent",
             type="web_fetch",
-            model="anthropic:claude-sonnet-4-5-20250929",
+            model="anthropic:claude-sonnet-5-5",
             system_instruction="Factory test instructions.",
         )
 

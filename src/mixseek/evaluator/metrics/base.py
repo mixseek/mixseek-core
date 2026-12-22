@@ -228,7 +228,7 @@ class LLMJudgeMetric(BaseMetric):
             user_query: ユーザーからの元のクエリ
             submission: AIエージェントによって生成されたSubmission
             model: LLMモデル識別子（フォーマット："provider:model-name"）
-                例："anthropic:claude-sonnet-4-5-20250929", "openai:gpt-4"
+                例："anthropic:claude-sonnet-5-5", "openai:gpt-4"
             prompt_builder_settings: PromptBuilder設定（必須）
             temperature: LLM temperature設定。0.0で決定的な出力、高いほどランダム性が増す
             max_tokens: LLM max_tokens設定。Noneの場合は制限なし
@@ -258,7 +258,7 @@ class LLMJudgeMetric(BaseMetric):
             score = await metric.evaluate(
                 user_query="What is Python?",
                 submission="Python is a high-level programming language...",
-                model="anthropic:claude-sonnet-4-5-20250929",
+                model="anthropic:claude-sonnet-5-5",
                 prompt_builder_settings=settings,
                 temperature=0.0,
                 max_tokens=2000,

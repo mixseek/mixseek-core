@@ -84,7 +84,7 @@ def detect_auth_provider(model_id: str) -> AuthProvider:
     Args:
         model_id: Model identifier (e.g., "google:gemini-flash-lite-latest",
             "google-cloud:gemini-flash-lite-latest"). The legacy "google-gla:" and
-            "google-vertex:" prefixes are accepted as aliases.
+            "google-cloud:" prefixes are accepted as aliases.
 
     Returns:
         AuthProvider: Required authentication provider
@@ -377,7 +377,7 @@ def create_authenticated_model(
 
     Args:
         model_id: Model identifier (e.g., "google:gemini-flash-lite-latest",
-                  "google-cloud:gemini-flash-lite-latest", "openai:gpt-4o", "anthropic:claude-sonnet-4-5-20250929")
+                  "google-cloud:gemini-flash-lite-latest", "openai:gpt-4o", "anthropic:claude-sonnet-5-5")
 
     Returns:
         Union[GoogleModel, OpenAIModel, AnthropicModel, TestModel]: Authenticated model instance

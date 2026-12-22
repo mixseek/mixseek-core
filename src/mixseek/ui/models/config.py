@@ -46,7 +46,7 @@ class MemberAgent(BaseModel):
 
     agent_id: str = Field(..., description="Agent識別子（TOML内のキー）")
     provider: str = Field(..., description="プロバイダー名（例: anthropic, google-adk）")
-    model: str = Field(..., description="モデル名（例: claude-sonnet-4-5）")
+    model: str = Field(..., description="モデル名（例: claude-sonnet-5-5）")
     system_prompt: str | None = Field(None, description="システムプロンプト")
     temperature: float | None = Field(None, ge=0.0, le=2.0, description="Temperature設定")
     max_tokens: int | None = Field(None, gt=0, description="最大トークン数")
@@ -73,7 +73,7 @@ class LeaderAgent(BaseModel):
 
     agent_id: str = Field(..., description="Agent識別子（TOML内のキー）")
     provider: str = Field(..., description="プロバイダー名（例: anthropic, google-adk）")
-    model: str = Field(..., description="モデル名（例: claude-sonnet-4-5）")
+    model: str = Field(..., description="モデル名（例: claude-sonnet-5-5）")
     system_prompt: str | None = Field(None, description="システムプロンプト")
     temperature: float | None = Field(None, ge=0.0, le=2.0, description="Temperature設定")
     max_tokens: int | None = Field(None, gt=0, description="最大トークン数")

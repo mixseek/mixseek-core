@@ -138,7 +138,7 @@ class TestDefaultModelFallback:
         assert "default_model" not in data
         # Pydantic が default を使う
         settings = WorkflowSettings.model_validate(data)
-        assert settings.default_model == "google-gla:gemini-flash-lite-latest"
+        assert settings.default_model == "google:gemini-flash-lite-latest"
 
     def test_default_model_reflected_when_specified(self, workspace: Path) -> None:
         _write_toml(
@@ -148,7 +148,7 @@ class TestDefaultModelFallback:
             [workflow]
             workflow_id = "x"
             workflow_name = "X"
-            default_model = "anthropic:claude-sonnet-4-5"
+            default_model = "anthropic:claude-sonnet-5-5"
 
             [[workflow.steps]]
             id = "s1"
@@ -160,7 +160,7 @@ class TestDefaultModelFallback:
         )
         source = WorkflowTomlSource(WorkflowSettings, Path("wf.toml"), workspace=workspace)
         data = source()
-        assert data["default_model"] == "anthropic:claude-sonnet-4-5"
+        assert data["default_model"] == "anthropic:claude-sonnet-5-5"
 
     @pytest.mark.parametrize(
         ("key", "value"),

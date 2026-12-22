@@ -61,7 +61,7 @@ class WebFetchMemberAgent(BaseMemberAgent):
             raise ValueError(
                 f"Web Fetch Agent only supports Anthropic and Google models. "
                 f"Got: {config.model}. "
-                f"Use 'anthropic:claude-sonnet-4-5-20250929' or 'google:gemini-flash-lite-latest'."
+                f"Use 'anthropic:claude-sonnet-5-5' or 'google:gemini-flash-lite-latest'."
             )
 
         # NO implicit fallbacks in authentication

@@ -2,7 +2,7 @@
 [agent]
 name = "code-exec"
 type = "code_execution"
-model = "anthropic:claude-haiku-4-5"
+model = "anthropic:claude-haiku-5-5"
 temperature = 0.1  # 省略可（省略時はモデルのデフォルト値を使用）
 max_tokens = 4096
 tool_description = "Code execution agent for data analysis and computational tasks"

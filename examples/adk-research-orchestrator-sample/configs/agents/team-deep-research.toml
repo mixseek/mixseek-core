@@ -10,7 +10,7 @@ max_concurrent_members = 5
 # Leader Agent Configuration
 # ===================================================================
 [team.leader]
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.3
 timeout_seconds = 300
 max_tokens = 4096
@@ -51,7 +51,7 @@ agent_name = "adk_researcher"
 agent_type = "custom"
 tool_description = "深層調査エージェント。複数視点からの並列検索、統合分析、構造化レポートを提供。技術的側面、市場動向、課題・将来方向、ユースケース、競合分析の5視点から調査"
 # LLM settings
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.5
 max_tokens = 8192
 timeout_seconds = 180
@@ -70,7 +70,7 @@ metadata = { tool_settings = { adk_research = { gemini_model = "gemini-flash-lit
 agent_name = "web_search"
 agent_type = "web_search"
 tool_description = "最新ニュース、トレンド、リアルタイム情報を検索。adk_researcherの調査を補完する最新情報を提供"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.3
 max_tokens = 4096
 timeout_seconds = 120

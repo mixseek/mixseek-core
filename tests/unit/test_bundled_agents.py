@@ -40,7 +40,7 @@ class TestBundledMemberAgentLoader:
 
         assert settings.agent_name == "code-exec"
         assert settings.agent_type == "code_execution"
-        assert "claude-haiku-4-5" in settings.model
+        assert "claude-haiku-5-5" in settings.model
 
     def test_load_invalid_agent_name_error(self, tmp_path: Path) -> None:
         """Test error for invalid agent name."""

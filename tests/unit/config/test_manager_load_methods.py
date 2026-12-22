@@ -32,7 +32,7 @@ max_concurrent_members = 5
 environment = "test"
 
 [team.leader]
-model = "anthropic:claude-sonnet-4-5-20250929"
+model = "anthropic:claude-sonnet-5-5"
 temperature = 0.7
 timeout_seconds = 300
 
@@ -40,7 +40,7 @@ timeout_seconds = 300
 agent_name = "member1"
 agent_type = "plain"
 tool_description = "Test member agent"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.5
 max_tokens = 4096
 """
@@ -54,7 +54,7 @@ def member_toml_content() -> str:
 name = "test_member"
 type = "plain"
 description = "Test member agent"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.5
 max_tokens = 4096
 """
@@ -64,13 +64,13 @@ max_tokens = 4096
 def evaluation_toml_content() -> str:
     """Valid evaluator.toml content for testing."""
     return """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
 name = "clarity_coherence"
 weight = 0.4
-model = "anthropic:claude-sonnet-4-5-20250929"
+model = "anthropic:claude-sonnet-5-5"
 
 [[metrics]]
 name = "coverage"
@@ -240,7 +240,7 @@ class TestLoadMemberSettings:
         # Assert
         assert isinstance(member_settings, MemberAgentSettings)
         assert member_settings.agent_name == "test_member"
-        assert member_settings.model == "google-gla:gemini-flash-lite-latest"
+        assert member_settings.model == "google:gemini-flash-lite-latest"
 
     def test_load_member_settings_includes_trace_info(
         self,
@@ -309,7 +309,7 @@ class TestLoadEvaluationSettings:
 
         # Assert
         assert isinstance(eval_settings, EvaluatorSettings)
-        assert eval_settings.default_model == "anthropic:claude-sonnet-4-5-20250929"
+        assert eval_settings.default_model == "anthropic:claude-sonnet-5-5"
         assert len(eval_settings.metrics) == 3
 
     def test_load_evaluation_settings_includes_trace_info(

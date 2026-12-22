@@ -167,7 +167,7 @@ class TestLLMJudgeMetric:
         result = await metric.evaluate(
             user_query="What is Python?",
             submission="Python is a programming language",
-            model="anthropic:claude-sonnet-4-5-20250929",
+            model="anthropic:claude-sonnet-5-5",
             prompt_builder_settings=settings,
             max_retries=3,
         )
@@ -181,7 +181,7 @@ class TestLLMJudgeMetric:
         # Verify evaluate_with_llm was called correctly
         mock_evaluate.assert_called_once()
         call_kwargs = mock_evaluate.call_args[1]
-        assert call_kwargs["model"] == "anthropic:claude-sonnet-4-5-20250929"
+        assert call_kwargs["model"] == "anthropic:claude-sonnet-5-5"
         assert call_kwargs["response_model"] == BaseLLMEvaluation
         assert call_kwargs["max_retries"] == 3
 

@@ -16,12 +16,12 @@ class TestMetricConfigValidation:
         metric = MetricConfig(
             name="clarity_coherence",
             weight=0.4,
-            model="anthropic:claude-sonnet-4-5-20250929",
+            model="anthropic:claude-sonnet-5-5",
         )
 
         assert metric.name == "clarity_coherence"
         assert metric.weight == 0.4
-        assert metric.model == "anthropic:claude-sonnet-4-5-20250929"
+        assert metric.model == "anthropic:claude-sonnet-5-5"
 
     def test_valid_metric_config_without_model(self) -> None:
         """Test creating valid MetricConfig without model (uses default)."""
@@ -104,7 +104,7 @@ class TestMetricConfigValidation:
     def test_valid_model_formats(self) -> None:
         """Test various valid model formats."""
         valid_formats = [
-            "anthropic:claude-sonnet-4-5-20250929",
+            "anthropic:claude-sonnet-5-5",
             "openai:gpt-5",
             "openai:gpt-4-turbo",
             "custom:my-model-v1",
@@ -131,7 +131,7 @@ class TestEvaluationConfigValidation:
     def test_valid_config_with_three_metrics(self) -> None:
         """Test creating valid EvaluationConfig with three metrics."""
         config = EvaluationConfig(
-            llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-4-5-20250929", max_retries=3),
+            llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-5-5", max_retries=3),
             metrics=[
                 MetricConfig(name="clarity_coherence", weight=0.4),
                 MetricConfig(name="coverage", weight=0.3),
@@ -139,7 +139,7 @@ class TestEvaluationConfigValidation:
             ],
         )
 
-        assert config.llm_default.model == "anthropic:claude-sonnet-4-5-20250929"
+        assert config.llm_default.model == "anthropic:claude-sonnet-5-5"
         assert config.llm_default.max_retries == 3
         assert len(config.metrics) == 3
         assert len(config.metric_weights) == 3
@@ -149,7 +149,7 @@ class TestEvaluationConfigValidation:
         """Test that weights must sum to 1.0 (±0.001 tolerance)."""
         # Valid: Exactly 1.0
         config_exact = EvaluationConfig(
-            llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-4-5-20250929", max_retries=3),
+            llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-5-5", max_retries=3),
             metrics=[
                 MetricConfig(name="metric1", weight=0.5),
                 MetricConfig(name="metric2", weight=0.5),
@@ -159,7 +159,7 @@ class TestEvaluationConfigValidation:
 
         # Valid: Within tolerance (0.9995)
         config_low = EvaluationConfig(
-            llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-4-5-20250929", max_retries=3),
+            llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-5-5", max_retries=3),
             metrics=[
                 MetricConfig(name="metric1", weight=0.4995),
                 MetricConfig(name="metric2", weight=0.5),
@@ -169,7 +169,7 @@ class TestEvaluationConfigValidation:
 
         # Valid: Within tolerance (1.0005)
         config_high = EvaluationConfig(
-            llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-4-5-20250929", max_retries=3),
+            llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-5-5", max_retries=3),
             metrics=[
                 MetricConfig(name="metric1", weight=0.5005),
                 MetricConfig(name="metric2", weight=0.5),
@@ -181,7 +181,7 @@ class TestEvaluationConfigValidation:
         """Test that weights not summing to 1.0 raises ValidationError."""
         with pytest.raises(ValidationError) as exc_info:
             EvaluationConfig(
-                llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-4-5-20250929", max_retries=3),
+                llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-5-5", max_retries=3),
                 metrics=[
                     MetricConfig(name="metric1", weight=0.5),
                     MetricConfig(name="metric2", weight=0.3),
@@ -196,7 +196,7 @@ class TestEvaluationConfigValidation:
         """Test that duplicate metric names raise ValidationError."""
         with pytest.raises(ValidationError) as exc_info:
             EvaluationConfig(
-                llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-4-5-20250929", max_retries=3),
+                llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-5-5", max_retries=3),
                 metrics=[
                     MetricConfig(name="clarity_coherence", weight=0.5),
                     MetricConfig(name="clarity_coherence", weight=0.5),
@@ -211,7 +211,7 @@ class TestEvaluationConfigValidation:
         """Test that empty metrics list raises ValidationError."""
         with pytest.raises(ValidationError) as exc_info:
             EvaluationConfig(
-                llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-4-5-20250929", max_retries=3),
+                llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-5-5", max_retries=3),
                 metrics=[],
             )
 
@@ -233,7 +233,7 @@ class TestEvaluationConfigValidation:
         """Test that negative max_retries raises ValidationError."""
         with pytest.raises(ValidationError) as exc_info:
             EvaluationConfig(
-                llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-4-5-20250929", max_retries=-1),
+                llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-5-5", max_retries=-1),
                 metrics=[MetricConfig(name="test_metric", weight=1.0)],
             )
 
@@ -243,7 +243,7 @@ class TestEvaluationConfigValidation:
     def test_equal_weights_when_all_none(self) -> None:
         """Test that equal weights are applied when all weights are None."""
         config = EvaluationConfig(
-            llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-4-5-20250929", max_retries=3),
+            llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-5-5", max_retries=3),
             metrics=[
                 MetricConfig(name="metric1", weight=None),
                 MetricConfig(name="metric2", weight=None),
@@ -261,7 +261,7 @@ class TestEvaluationConfigValidation:
         """Test that mixing None and set weights raises ValidationError."""
         with pytest.raises(ValidationError) as exc_info:
             EvaluationConfig(
-                llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-4-5-20250929", max_retries=3),
+                llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-5-5", max_retries=3),
                 metrics=[
                     MetricConfig(name="metric1", weight=0.5),
                     MetricConfig(name="metric2", weight=None),
@@ -276,7 +276,7 @@ class TestEvaluationConfigValidation:
     def test_metric_weights_dict_populated(self) -> None:
         """Test that metric_weights dictionary is correctly populated."""
         config = EvaluationConfig(
-            llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-4-5-20250929", max_retries=3),
+            llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-5-5", max_retries=3),
             metrics=[
                 MetricConfig(name="clarity_coherence", weight=0.4),
                 MetricConfig(name="coverage", weight=0.3),
@@ -294,7 +294,7 @@ class TestEvaluationConfigValidation:
     def test_enabled_metrics_list_populated(self) -> None:
         """Test that enabled_metrics list is correctly populated."""
         config = EvaluationConfig(
-            llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-4-5-20250929", max_retries=3),
+            llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-5-5", max_retries=3),
             metrics=[
                 MetricConfig(name="clarity_coherence", weight=0.5),
                 MetricConfig(name="relevance", weight=0.5),
@@ -308,7 +308,7 @@ class TestEvaluationConfigValidation:
     def test_get_model_for_metric_with_override(self) -> None:
         """Test get_model_for_metric returns metric-specific model."""
         config = EvaluationConfig(
-            llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-4-5-20250929", max_retries=3),
+            llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-5-5", max_retries=3),
             metrics=[
                 MetricConfig(name="clarity_coherence", weight=0.5, model="openai:gpt-5"),
                 MetricConfig(name="relevance", weight=0.5),
@@ -322,7 +322,7 @@ class TestEvaluationConfigValidation:
     def test_get_model_for_metric_with_default(self) -> None:
         """Test get_model_for_metric returns default when no override."""
         config = EvaluationConfig(
-            llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-4-5-20250929", max_retries=3),
+            llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-5-5", max_retries=3),
             metrics=[
                 MetricConfig(name="clarity_coherence", weight=0.5),
                 MetricConfig(name="relevance", weight=0.5),
@@ -331,12 +331,12 @@ class TestEvaluationConfigValidation:
 
         # Metric without override
         model = config.get_model_for_metric("relevance")
-        assert model == "anthropic:claude-sonnet-4-5-20250929"
+        assert model == "anthropic:claude-sonnet-5-5"
 
     def test_get_model_for_nonexistent_metric_raises_error(self) -> None:
         """Test get_model_for_metric raises error for unknown metric."""
         config = EvaluationConfig(
-            llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-4-5-20250929", max_retries=3),
+            llm_default=LLMDefaultConfig(model="anthropic:claude-sonnet-5-5", max_retries=3),
             metrics=[MetricConfig(name="clarity_coherence", weight=1.0)],
         )
 
@@ -355,7 +355,7 @@ class TestEvaluationConfigTOMLLoading:
         """Test loading valid configuration from TOML file."""
         config = EvaluationConfig.from_toml_file(temp_workspace)
 
-        assert config.llm_default.model == "anthropic:claude-sonnet-4-5-20250929"
+        assert config.llm_default.model == "anthropic:claude-sonnet-5-5"
         assert config.llm_default.max_retries == 3
         assert len(config.metrics) == 3
 

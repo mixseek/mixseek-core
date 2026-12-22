@@ -12,6 +12,8 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validat
 from pydantic_ai.messages import ModelMessage
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from mixseek.core.auth import MODEL_PREFIX_PROVIDERS
+
 # Model configuration constants
 MAX_TOKENS_LOWER_BOUND = 1
 MAX_TOKENS_UPPER_BOUND = 65536
@@ -278,7 +280,7 @@ class MemberAgentConfig(BaseModel):
     type: str = Field(..., description="Agent type/capabilities")
 
     # Model configuration
-    model: str = Field(default="google-gla:gemini-flash-lite-latest", description="Pydantic AI model identifier")
+    model: str = Field(default="google:gemini-flash-lite-latest", description="Pydantic AI model identifier")
     temperature: float | None = Field(
         default=None, ge=0.0, le=2.0, description="Model temperature for response randomness (None uses model default)"
     )
@@ -361,29 +363,22 @@ class MemberAgentConfig(BaseModel):
 
         # Existing validation logic for builtin agents
         # Support Google AI, Vertex AI, OpenAI, Anthropic, and Grok models
-        if v.startswith("google-gla:"):
-            return v
-        elif v.startswith("google-vertex:"):
-            return v
-        elif v.startswith("openai:"):
-            return v
-        elif v.startswith("anthropic:"):
-            return v
-        elif v.startswith("grok:"):
-            return v
-        elif v.startswith("grok-responses:"):
+        # 対応表は core/auth.py が唯一の定義元（Google は新旧両方の名称を受け付ける）
+        prefix, separator, _ = v.partition(":")
+        if separator and prefix in MODEL_PREFIX_PROVIDERS:
             return v
         else:
             raise ValueError(
                 f"Unsupported model '{v}'. Supported models: "
-                f"Google AI (e.g., 'google-gla:gemini-flash-lite-latest'), "
-                f"Google Vertex AI (e.g., 'google-vertex:gemini-flash-lite-latest'), "
+                f"Google AI (e.g., 'google:gemini-flash-lite-latest'), "
+                f"Google Vertex AI (e.g., 'google-cloud:gemini-flash-lite-latest'), "
                 f"OpenAI (e.g., 'openai:gpt-4o'), "
                 f"Anthropic Claude (e.g., 'anthropic:claude-3-5-sonnet-20241022'), "
                 f"Grok (e.g., 'grok:grok-2-1212'), or "
                 f"Grok with tools (e.g., 'grok-responses:grok-4-fast'). "
-                f"Model identifier must start with 'google-gla:', 'google-vertex:', "
-                f"'openai:', 'anthropic:', 'grok:', or 'grok-responses:'"
+                f"Model identifier must start with 'google:', 'google-cloud:', "
+                f"'openai:', 'anthropic:', 'grok:', or 'grok-responses:' "
+                f"(legacy 'google-gla:' and 'google-vertex:' are also accepted)"
             )
 
     @field_validator("name")

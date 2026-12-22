@@ -335,7 +335,7 @@ Clarity (0.88): 明確で理解しやすい表現です。
 
 ##### `usage_info` (JSON型)
 - **説明**: リソース使用量（簡略版、3フィールドのみ）
-- **発行元**: Leader Agent実行結果 (`result.usage()`) - Pydantic AI `RunUsage`
+- **発行元**: Leader Agent実行結果 (`result.usage`) - Pydantic AI `RunUsage`
 - **変換処理**: `RoundController.run_round()` (controller.py) - 辞書形式に変換（簡略版）
 - **保存処理**: `AggregationStore._save_to_leader_board_sync()` (aggregation_store.py)
 - **JSON変換**: `json.dumps(usage_info, ensure_ascii=False)`

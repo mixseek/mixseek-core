@@ -33,7 +33,7 @@ system_prompt = """
 回答は簡潔かつ具体的にしてください。
 """
 
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 ```
 
 ### 併用例: Member Agent
@@ -91,7 +91,7 @@ OpenAI の reasoning_effort 等）に追従するため、各エージェント�
 
 ```toml
 [team.leader]
-model = "google-gla:gemini-flash-latest"
+model = "google:gemini-flash-latest"
 
 [team.leader.google_model_settings]
 google_thinking_config = { thinking_level = "HIGH", include_thoughts = true }
@@ -110,7 +110,7 @@ extra_headers = { "x-trace-id" = "..." }
 
 ### 注意事項
 
-- `google_model_settings` は **Google モデル** (`google-gla:` / `google-vertex:`) のときのみ適用されます。
+- `google_model_settings` は **Google モデル** (`google:` / `google-cloud:`、旧名称の `google-gla:` / `google-vertex:` も可) のときのみ適用されます。
   他 Provider で指定すると警告ログが出て無視されます。
 - 設定の中身は pydantic-ai のフィールド名をそのまま使用してください。
   詳細は [pydantic-ai Thinking ドキュメント](https://pydantic.dev/docs/ai/advanced-features/thinking/)

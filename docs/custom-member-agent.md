@@ -74,7 +74,7 @@ pipインストール可能なパッケージからロードする方式
 [agent]
 name = "data-analyst"
 type = "custom"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 system_instruction = "You are a data analyst with expertise in pandas and numpy. Analyze data and provide insights based on statistical methods."
 description = "Pandas/NumPyを使ったデータ分析専門エージェント"
 
@@ -103,7 +103,7 @@ pip install my_analytics_package
 [agent]
 name = "data-analyst"
 type = "custom"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 system_instruction = "You are a data analyst with expertise in pandas and numpy. Analyze data and provide insights based on statistical methods."
 description = "Pandas/NumPyを使ったデータ分析専門エージェント"
 
@@ -120,7 +120,7 @@ agent_class = "DataAnalystAgent"
 [agent]
 name = "data-analyst"
 type = "custom"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 system_instruction = "You are a data analyst with expertise in pandas and numpy. Analyze data and provide insights based on statistical methods."
 description = "Pandas/NumPyを使ったデータ分析専門エージェント"
 
@@ -132,7 +132,7 @@ agent_class = "DataAnalystAgent"
 
 ### カスタムモデルプレフィックス
 
-カスタムエージェント（`type = "custom"`）は、標準のモデルプレフィックス（`google-gla:`, `anthropic:` 等）に加えて、任意のモデルプレフィックスを使用できます。これにより、独自のLLMプロバイダーやカスタムモデルラッパーとの統合が可能です。
+カスタムエージェント（`type = "custom"`）は、標準のモデルプレフィックス（`google:`, `anthropic:` 等）に加えて、任意のモデルプレフィックスを使用できます。これにより、独自のLLMプロバイダーやカスタムモデルラッパーとの統合が可能です。
 
 ```toml
 [agent]
@@ -147,7 +147,8 @@ agent_class = "CustomLLMAgent"
 ```
 
 ```{note}
-ビルトインエージェント（`plain`, `web_search`, `code_execution`）では、標準のモデルプレフィックス（`google-gla:`, `google-vertex:`, `openai:`, `anthropic:`, `grok:`, `grok-responses:`）のみ使用可能です。
+ビルトインエージェント（`plain`, `web_search`, `code_execution`）では、標準のモデルプレフィックス（`google:`, `google-cloud:`, `openai:`, `anthropic:`, `grok:`, `grok-responses:`）のみ使用可能です。
+旧名称の `google-gla:` と `google-vertex:` も同じ意味で受け付けます。
 ```
 
 ## エラーハンドリング

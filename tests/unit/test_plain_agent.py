@@ -10,6 +10,7 @@ proper functionality and error handling.
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from pydantic_ai import RunUsage
 
 from mixseek.models.member_agent import (
     AgentType,
@@ -25,7 +26,7 @@ def plain_agent_config() -> MemberAgentConfig:
     return MemberAgentConfig(
         name="test-plain-agent",
         type="plain",
-        model="google-gla:gemini-flash-lite-latest",
+        model="google:gemini-flash-lite-latest",
         system_instruction="Test instructions for plain agent behavior.",
     )
 
@@ -192,7 +193,7 @@ class TestPlainMemberAgent:
         invalid_config = MemberAgentConfig(
             name="invalid-agent",
             type=AgentType.WEB_SEARCH,  # Wrong type for PlainMemberAgent
-            model="google-gla:gemini-flash-lite-latest",
+            model="google:gemini-flash-lite-latest",
             system_instruction="Test instructions.",
         )
 
@@ -249,8 +250,8 @@ class TestPlainMemberAgent:
         agent._agent = MagicMock()
         mock_result = MagicMock()
         mock_result.data = "Test response"
-        mock_usage = MagicMock(total_tokens=200, prompt_tokens=50, completion_tokens=150)
-        mock_result.usage = MagicMock(return_value=mock_usage)
+        mock_usage = RunUsage(input_tokens=50, output_tokens=150, requests=1)
+        mock_result.usage = mock_usage
         agent._agent.run = AsyncMock(return_value=mock_result)
 
         result = await agent.execute("Test prompt")
@@ -259,6 +260,13 @@ class TestPlainMemberAgent:
         assert result.usage_info is not None
         assert "total_tokens" in result.usage_info
         assert result.usage_info["total_tokens"] == 200
+        # leader 側の集計 (input_tokens / output_tokens) が読むキーに実際の値が入る
+        assert result.usage_info["input_tokens"] == 50
+        assert result.usage_info["output_tokens"] == 150
+        assert result.usage_info["requests"] == 1
+        # 従来のキー名も互換のため同じ値で残す
+        assert result.usage_info["prompt_tokens"] == 50
+        assert result.usage_info["completion_tokens"] == 150
 
     @pytest.mark.asyncio
     async def test_execution_timing_measurement(self, plain_agent_config: MemberAgentConfig) -> None:
@@ -313,3 +321,17 @@ class TestPlainMemberAgent:
         assert result.is_error() is True
         # Should NOT have been retried (retry_count should be 0)
         assert result.retry_count == 0
+
+
+@pytest.mark.asyncio
+async def test_usage_info_reports_input_and_output_tokens_with_real_run(plain_agent_config: MemberAgentConfig) -> None:
+    """モックなしの実行（テスト環境では TestModel）でも入力・出力トークンが usage_info に入る。"""
+    from mixseek.agents.member.plain import PlainMemberAgent
+
+    result = await PlainMemberAgent(plain_agent_config).execute("Test prompt")
+
+    assert result.status == ResultStatus.SUCCESS
+    assert result.usage_info is not None
+    assert result.usage_info["input_tokens"] > 0
+    assert result.usage_info["output_tokens"] > 0
+    assert result.usage_info["total_tokens"] == result.usage_info["input_tokens"] + result.usage_info["output_tokens"]

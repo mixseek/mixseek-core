@@ -15,9 +15,9 @@ class TestValidateModelFormat:
     def test_valid_model_format_with_colon(self) -> None:
         """Test valid model format with colon separator"""
         # Valid formats
-        assert validate_model_format("google-gla:gemini-flash-lite-latest") == "google-gla:gemini-flash-lite-latest"
+        assert validate_model_format("google:gemini-flash-lite-latest") == "google:gemini-flash-lite-latest"
         assert validate_model_format("openai:gpt-4o") == "openai:gpt-4o"
-        assert validate_model_format("anthropic:claude-sonnet-4-5") == "anthropic:claude-sonnet-4-5"
+        assert validate_model_format("anthropic:claude-sonnet-5-5") == "anthropic:claude-sonnet-5-5"
 
     def test_invalid_model_format_without_colon(self) -> None:
         """Test invalid model format without colon separator"""
@@ -58,7 +58,7 @@ class TestValidateModelFormat:
 
     def test_model_format_preserves_original_value(self) -> None:
         """Test that validation preserves the original value"""
-        original = "google-gla:gemini-flash-lite-latest"
+        original = "google:gemini-flash-lite-latest"
         result = validate_model_format(original)
         assert result is original or result == original
 
@@ -67,7 +67,7 @@ class TestValidateModelFormat:
         [
             "gpt-4o",  # No colon
             "gemini",  # No colon
-            "claude-sonnet-4-5",  # No colon
+            "claude-sonnet-5-5",  # No colon
             "model_name",  # No colon, underscore
         ],
     )
@@ -79,9 +79,9 @@ class TestValidateModelFormat:
     @pytest.mark.parametrize(
         "valid_format",
         [
-            "google-gla:gemini-flash-lite-latest",
+            "google:gemini-flash-lite-latest",
             "openai:gpt-4o",
-            "anthropic:claude-sonnet-4-5",
+            "anthropic:claude-sonnet-5-5",
             "custom:my-model",
             "provider:model:version",  # Multiple colons
         ],

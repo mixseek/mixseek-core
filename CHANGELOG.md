@@ -5,6 +5,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [PEP 440](https://peps.python.org/pep-0440/).
 
+## v0.1.0a24 (2026-12-22)
+
+### Feat
+
+- **config**: 無視される旧サービスティア設定を警告する
+- **deps**: Pydantic AI 2.x に移行する
+- **auth**: Google モデルの新プレフィックス google: / google-cloud: を受け付ける
+
+### Fix
+
+- **config**: Claude 5.5 で無視される temperature 指定を取り除く
+- **agents**: メンバーエージェントの入力・出力トークン数が集計されない問題を修正
+
+### Refactor
+
+- **config**: モデル ID を新プレフィックスと Claude 5.5 系に更新する
+
+### 互換性に関する注意
+
+- Pydantic AI 2.x が必須になった。カスタムエージェントで Pydantic AI の API を直接使っている場合は 2.x 向けの書き換えが必要
+- モデルのプレフィックスは `google:` / `google-cloud:` が正式名称。旧名称の `google-gla:` / `google-vertex:` も引き続き使える
+- 既定モデルの表記は `google:gemini-flash-lite-latest`。同梱エージェントは code-exec が Claude Haiku 5.5、web-fetch が Claude Sonnet 5.5 を使う
+- `google_model_settings` の `google_vertex_service_tier` / `google_service_tier` は無視され、警告が出る。
+  Vertex AI は `google_cloud_service_tier`、Gemini API は `service_tier` に書き換える
+- エージェント実行スパンのトークン数の属性が `gen_ai.aggregated_usage.*` に変わった
+- Claude 5.5 系は `temperature` を受け付けない（指定は無視され、警告が出る）
+- Grok（`grok:` / `grok-responses:`）は接続方式を変更しており、実環境では未検証
+
 ## v0.1.0a23 (2026-11-12)
 
 ### Feat

@@ -14,6 +14,7 @@ from examples.custom_agents.bitbank.tools import (
     get_ticker_data,
 )
 from mixseek.agents.member.base import BaseMemberAgent
+from mixseek.core.auth import create_authenticated_model
 from mixseek.models.member_agent import AgentType, MemberAgentConfig, MemberAgentResult, ResultStatus
 
 
@@ -40,8 +41,11 @@ class BitbankAPIAgent(BaseMemberAgent):
         self.bitbank_config = BitbankAPIConfig.model_validate(bitbank_settings)
 
         # Initialize Pydantic AI Agent
+        # mixseek の認証ヘルパーでモデルを生成する。モデル ID の文字列を Agent に直接渡すと
+        # pydantic-ai のプレフィックス規則（2.x では `google:` / `google-cloud:`）に従う必要があるが、
+        # ヘルパー経由なら旧名称の `google-gla:` / `google-vertex:` もそのまま使える。
         self.agent: Agent[BitbankAPIConfig, str] = Agent(
-            model=self.config.model,
+            model=create_authenticated_model(self.config.model),
             deps_type=BitbankAPIConfig,
             system_prompt=(
                 "You are a cryptocurrency market data analyst specializing in bitbank exchange. "

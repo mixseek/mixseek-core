@@ -14,7 +14,6 @@ import json
 import os
 import tempfile
 import warnings
-from dataclasses import dataclass
 from typing import Any
 from unittest.mock import MagicMock, patch
 
@@ -24,7 +23,6 @@ from mixseek.core.auth import (
     AuthenticationError,
     AuthProvider,
     _create_google_model_cached,
-    _disable_server_side_tool_invocations,
     _managed_http_clients,
     clear_auth_caches,
     create_authenticated_model,
@@ -41,13 +39,13 @@ class TestAuthProvider:
     """Test authentication provider detection."""
 
     def test_detect_google_ai_provider(self) -> None:
-        """Test detection of Google AI provider with google-gla: prefix."""
-        provider = detect_auth_provider("google-gla:gemini-flash-lite-latest")
+        """Test detection of Google AI provider with google: prefix."""
+        provider = detect_auth_provider("google:gemini-flash-lite-latest")
         assert provider == AuthProvider.GOOGLE_AI
 
     def test_detect_vertex_ai_provider(self) -> None:
-        """Test detection of Vertex AI provider with google-vertex: prefix."""
-        provider = detect_auth_provider("google-vertex:gemini-flash-lite-latest")
+        """Test detection of Vertex AI provider with google-cloud: prefix."""
+        provider = detect_auth_provider("google-cloud:gemini-flash-lite-latest")
         assert provider == AuthProvider.VERTEX_AI
 
     def test_detect_openai_provider(self) -> None:
@@ -57,7 +55,7 @@ class TestAuthProvider:
 
     def test_detect_anthropic_provider(self) -> None:
         """Test detection of Anthropic provider with anthropic: prefix."""
-        provider = detect_auth_provider("anthropic:claude-sonnet-4-5-20250929")
+        provider = detect_auth_provider("anthropic:claude-sonnet-5-5")
         assert provider == AuthProvider.ANTHROPIC
 
     def test_detect_grok_provider(self) -> None:
@@ -272,7 +270,7 @@ class TestAuthenticatedModelCreation:
         mock_test_instance = MagicMock()
         mock_test_model.return_value = mock_test_instance
 
-        model = create_authenticated_model("google-gla:gemini-flash-lite-latest")
+        model = create_authenticated_model("google:gemini-flash-lite-latest")
 
         assert model == mock_test_instance
         mock_test_model.assert_called_once()
@@ -290,11 +288,11 @@ class TestAuthenticatedModelCreation:
         mock_cached_model.return_value = mock_model_instance
 
         with patch.dict(os.environ, {"GOOGLE_GENAI_USE_VERTEXAI": "false"}, clear=True):
-            model = create_authenticated_model("google-gla:gemini-flash-lite-latest")
+            model = create_authenticated_model("google:gemini-flash-lite-latest")
 
             assert model == mock_model_instance
             mock_validate_creds.assert_called_once()
-            mock_cached_model.assert_called_once_with("gemini-flash-lite-latest", "google-gla")
+            mock_cached_model.assert_called_once_with("gemini-flash-lite-latest", "google")
 
     @patch("mixseek.core.auth.validate_test_environment")
     def test_create_authenticated_model_google_ai_failure(self, mock_validate_test: Any) -> None:
@@ -304,7 +302,7 @@ class TestAuthenticatedModelCreation:
         # Test with missing credentials to trigger actual authentication error
         with patch.dict(os.environ, {"GOOGLE_GENAI_USE_VERTEXAI": "false"}, clear=True):
             with pytest.raises(AuthenticationError) as exc_info:
-                create_authenticated_model("google-gla:gemini-flash-lite-latest")
+                create_authenticated_model("google:gemini-flash-lite-latest")
 
             assert "GOOGLE_API_KEY environment variable not found" in str(exc_info.value)
             assert exc_info.value.provider == AuthProvider.GOOGLE_AI
@@ -315,21 +313,21 @@ class TestAuthenticatedModelCreation:
     def test_create_authenticated_model_vertex_ai_success(
         self, mock_cached_model: Any, mock_validate_creds: Any, mock_validate_test: Any
     ) -> None:
-        """Test successful Vertex AI model creation with google-vertex: prefix."""
+        """Test successful Vertex AI model creation with google-cloud: prefix."""
         mock_validate_test.return_value = False
         mock_validate_creds.return_value = None  # Success
         mock_model_instance = MagicMock()
         mock_cached_model.return_value = mock_model_instance
 
-        model = create_authenticated_model("google-vertex:gemini-flash-lite-latest")
+        model = create_authenticated_model("google-cloud:gemini-flash-lite-latest")
 
         assert model == mock_model_instance
         mock_validate_creds.assert_called_once()
-        mock_cached_model.assert_called_once_with("gemini-flash-lite-latest", "google-vertex")
+        mock_cached_model.assert_called_once_with("gemini-flash-lite-latest", "google-cloud")
 
     @patch("mixseek.core.auth.validate_test_environment")
     @patch("mixseek.core.auth.validate_grok_credentials")
-    @patch("mixseek.core.auth.GrokProvider")
+    @patch("mixseek.core.auth.OpenAIProvider")
     @patch("mixseek.core.auth.OpenAIChatModel")
     def test_create_authenticated_model_grok_success(
         self,
@@ -338,7 +336,7 @@ class TestAuthenticatedModelCreation:
         mock_validate_creds: Any,
         mock_validate_test: Any,
     ) -> None:
-        """Test successful Grok model creation with grok: prefix."""
+        """Grok は xAI の OpenAI 互換エンドポイントへ GROK_API_KEY で接続する。"""
         mock_validate_test.return_value = False
         mock_validate_creds.return_value = None  # Success
         mock_provider_instance = MagicMock()
@@ -351,8 +349,20 @@ class TestAuthenticatedModelCreation:
 
             assert model == mock_model_instance
             mock_validate_creds.assert_called_once()
-            mock_grok_provider.assert_called_once_with(api_key="xai-test-key")
+            mock_grok_provider.assert_called_once_with(base_url="https://api.x.ai/v1", api_key="xai-test-key")
             mock_openai_model.assert_called_once_with("grok-2-1212", provider=mock_provider_instance)
+
+    def test_create_authenticated_model_grok_responses_real(self) -> None:
+        """grok-responses: は Responses API のモデルを xAI のエンドポイント向けに作る。"""
+        with (
+            patch("mixseek.core.auth.validate_test_environment", return_value=False),
+            patch.dict(os.environ, {"GROK_API_KEY": "xai-test-key"}, clear=True),
+        ):
+            model = create_authenticated_model("grok-responses:grok-4-fast")
+
+        assert type(model).__name__ == "OpenAIResponsesModel"
+        assert model.model_name == "grok-4-fast"
+        assert str(model.base_url).rstrip("/") == "https://api.x.ai/v1"
 
 
 class TestAuthInfo:
@@ -363,7 +373,7 @@ class TestAuthInfo:
         """Test auth info in test environment."""
         mock_validate_test.return_value = True
 
-        info = get_auth_info("google-gla:gemini-flash-lite-latest")
+        info = get_auth_info("google:gemini-flash-lite-latest")
 
         assert info["provider"] == "test_model"
         assert info["environment"] == "test"
@@ -375,7 +385,7 @@ class TestAuthInfo:
         mock_validate_test.return_value = False
 
         with patch.dict(os.environ, {"GOOGLE_API_KEY": "test-key"}, clear=True):
-            info = get_auth_info("google-gla:gemini-flash-lite-latest")
+            info = get_auth_info("google:gemini-flash-lite-latest")
 
             assert info["provider"] == "google_ai"
             assert info["environment"] == "production"
@@ -387,7 +397,7 @@ class TestAuthInfo:
         mock_validate_test.return_value = False
 
         with patch.dict(os.environ, {}, clear=True):
-            info = get_auth_info("google-gla:gemini-flash-lite-latest")
+            info = get_auth_info("google:gemini-flash-lite-latest")
 
             assert info["provider"] == "google_ai"
             assert info["environment"] == "production"
@@ -399,7 +409,7 @@ class TestAuthInfo:
         mock_validate_test.return_value = False
 
         with patch.dict(os.environ, {"GOOGLE_APPLICATION_CREDENTIALS": "/path/to/creds.json"}, clear=True):
-            info = get_auth_info("google-vertex:gemini-flash-lite-latest")
+            info = get_auth_info("google-cloud:gemini-flash-lite-latest")
 
             assert info["provider"] == "vertex_ai"
             assert info["environment"] == "production"
@@ -439,7 +449,7 @@ class TestConstitutionalCompliance:
         with patch.dict(os.environ, {}, clear=True):
             # This should raise an authentication error, NOT silently use TestModel
             with pytest.raises(AuthenticationError) as exc_info:
-                create_authenticated_model("google-gla:gemini-flash-lite-latest")
+                create_authenticated_model("google:gemini-flash-lite-latest")
 
             assert "GOOGLE_API_KEY environment variable not found" in str(exc_info.value)
 
@@ -448,7 +458,7 @@ class TestConstitutionalCompliance:
         with patch.dict(os.environ, {}, clear=True):
             # This should raise an authentication error, NOT silently use TestModel
             with pytest.raises(AuthenticationError) as exc_info:
-                create_authenticated_model("google-vertex:gemini-flash-lite-latest")
+                create_authenticated_model("google-cloud:gemini-flash-lite-latest")
 
             assert "GOOGLE_APPLICATION_CREDENTIALS environment variable not found" in str(exc_info.value)
 
@@ -456,7 +466,7 @@ class TestConstitutionalCompliance:
         """Test that authentication errors are explicitly propagated."""
         with patch.dict(os.environ, {}, clear=True):
             with pytest.raises(AuthenticationError) as exc_info:
-                create_authenticated_model("google-gla:gemini-flash-lite-latest")
+                create_authenticated_model("google:gemini-flash-lite-latest")
 
             # Verify proper error type and message
             assert isinstance(exc_info.value, AuthenticationError)
@@ -468,21 +478,21 @@ class TestConstitutionalCompliance:
         # First test: TestModel allowed in test environment
         mock_validate_test.return_value = True
         # Should create TestModel instance (mocked)
-        create_authenticated_model("google-gla:gemini-flash-lite-latest")
+        create_authenticated_model("google:gemini-flash-lite-latest")
 
         # Second test: TestModel forbidden in production
         mock_validate_test.return_value = False
         with patch.dict(os.environ, {}, clear=True):
             with pytest.raises(AuthenticationError):
-                create_authenticated_model("google-gla:gemini-flash-lite-latest")
+                create_authenticated_model("google:gemini-flash-lite-latest")
 
     def test_no_silent_error_handling(self) -> None:
         """Test that all authentication errors are raised, not silently handled."""
         error_scenarios: list[tuple[dict[str, str], str]] = [
             # Missing Google API key
-            ({}, "google-gla:gemini-flash-lite-latest"),
+            ({}, "google:gemini-flash-lite-latest"),
             # Missing Vertex AI credentials
-            ({}, "google-vertex:gemini-flash-lite-latest"),
+            ({}, "google-cloud:gemini-flash-lite-latest"),
         ]
 
         for env_vars, model_id in error_scenarios:
@@ -502,12 +512,12 @@ class TestClearAuthCaches:
     def test_clear_auth_caches_clears_model_cache(self) -> None:
         """Test that clear_auth_caches clears the GoogleModel LRU cache."""
         # Populate the cache with some entries (using mock to avoid actual model creation)
-        with patch("mixseek.core.auth.httpx.AsyncClient"):
+        with patch("mixseek.core.auth.httpx2.AsyncClient"):
             with patch("mixseek.core.auth.GoogleProvider"):
                 with patch("mixseek.core.auth.GoogleModel"):
                     # Call the cached function to populate cache
-                    _create_google_model_cached("gemini-flash-lite-latest", "google-gla")
-                    _create_google_model_cached("gemini-flash-latest", "google-gla")
+                    _create_google_model_cached("gemini-flash-lite-latest", "google")
+                    _create_google_model_cached("gemini-flash-latest", "google")
 
                     # Verify cache has entries
                     cache_info = _create_google_model_cached.cache_info()
@@ -550,117 +560,64 @@ class TestClearAuthCaches:
         assert len(_managed_http_clients) == 0
 
 
-@dataclass
-class _ProfileWithFlag:
-    """Stand-in for GoogleModelProfile in pydantic-ai-slim >= 1.95."""
-
-    supports_tools: bool = True
-    google_supports_server_side_tool_invocations: bool = True
-
-
-@dataclass
-class _ProfileWithoutFlag:
-    """Stand-in for GoogleModelProfile in pydantic-ai-slim < 1.95."""
-
-    supports_tools: bool = True
-
-
 class TestVertexServerSideToolInvocations:
     """Vertex AI must not send include_server_side_tool_invocations.
 
-    pydantic-ai-slim 1.95-1.x enables it for Gemini 3 based on the model name only,
-    and google-genai rejects it in Vertex mode (pydantic/pydantic-ai#6771).
+    pydantic-ai 2.x は GoogleModel 側で Google Cloud (Vertex) のときに送信を抑止するため、
+    mixseek 側の回避策（プロファイルの書き換え）は不要になった。
     """
 
-    def test_disables_flag_when_present(self) -> None:
-        # Typed as Any: the stand-in is not a real ModelProfile
-        profile: Any = _ProfileWithFlag()
-
-        result: Any = _disable_server_side_tool_invocations(profile)
-
-        assert result.google_supports_server_side_tool_invocations is False
-        assert result.supports_tools is True
-        # The original profile is not mutated
-        assert profile.google_supports_server_side_tool_invocations is True
-
-    def test_keeps_profile_without_flag(self) -> None:
-        profile: Any = _ProfileWithoutFlag()
-
-        result: Any = _disable_server_side_tool_invocations(profile)
-
-        assert result is profile
-
-    def test_keeps_none(self) -> None:
-        assert _disable_server_side_tool_invocations(None) is None
-
-    def test_vertex_model_uses_profile_without_flag(self) -> None:
-        clear_auth_caches()
-        with (
-            patch("mixseek.core.auth.httpx.AsyncClient"),
-            patch("mixseek.core.auth.GoogleProvider") as mock_provider,
-            patch("mixseek.core.auth.GoogleModel") as mock_model,
-        ):
-            mock_provider.return_value.model_profile.return_value = _ProfileWithFlag()
-
-            _create_google_model_cached("gemini-3-flash-preview", "google-vertex")
-
-            profile_spec = mock_model.call_args.kwargs["profile"]
-            profile = profile_spec("gemini-3-flash-preview")
-            assert profile.google_supports_server_side_tool_invocations is False
-            mock_provider.return_value.model_profile.assert_called_once_with("gemini-3-flash-preview")
-        clear_auth_caches()
-
-    def test_google_ai_model_keeps_default_profile(self) -> None:
-        clear_auth_caches()
-        with (
-            patch("mixseek.core.auth.httpx.AsyncClient"),
-            patch("mixseek.core.auth.GoogleProvider") as mock_provider,
-            patch("mixseek.core.auth.GoogleModel") as mock_model,
-        ):
-            _create_google_model_cached("gemini-3-flash-preview", "google-gla")
-
-            mock_model.assert_called_once_with("gemini-3-flash-preview", provider=mock_provider.return_value)
-        clear_auth_caches()
-
-    def test_real_vertex_model_profile_on_installed_pydantic_ai(self) -> None:
-        """Works with the installed pydantic-ai, whether or not it has the flag."""
+    def test_vertex_model_is_recognized_as_google_cloud(self) -> None:
         clear_auth_caches()
         with patch.dict(os.environ, {"GOOGLE_CLOUD_PROJECT": "test-project", "GOOGLE_CLOUD_LOCATION": "us-central1"}):
-            model = _create_google_model_cached("gemini-3-flash-preview", "google-vertex")
+            model = _create_google_model_cached("gemini-3-flash-preview", "google-cloud")
 
-            profile = model.profile
-            assert getattr(profile, "google_supports_server_side_tool_invocations", False) is False
+        assert model.system == "google-cloud"
+        clear_auth_caches()
+
+    def test_models_are_created_without_profile_override(self) -> None:
+        clear_auth_caches()
+        with (
+            patch("mixseek.core.auth.httpx2.AsyncClient"),
+            patch("mixseek.core.auth.GoogleProvider") as mock_provider,
+            patch("mixseek.core.auth.GoogleCloudProvider") as mock_cloud_provider,
+            patch("mixseek.core.auth.GoogleModel") as mock_model,
+        ):
+            _create_google_model_cached("gemini-3-flash-preview", "google")
+            _create_google_model_cached("gemini-3-flash-preview", "google-cloud")
+
+        assert mock_model.call_args_list[0].kwargs == {"provider": mock_provider.return_value}
+        assert mock_model.call_args_list[1].kwargs == {"provider": mock_cloud_provider.return_value}
         clear_auth_caches()
 
 
 class TestGoogleProviderArguments:
-    """GoogleProvider must not receive vertexai=False.
+    """Gemini API は GoogleProvider、Vertex AI は GoogleCloudProvider に専用 HTTP クライアントを渡す。"""
 
-    It is the default, and pydantic-ai-slim >= 1.97 warns that passing it explicitly is deprecated.
-    """
-
-    def test_google_ai_does_not_pass_vertexai(self) -> None:
+    def test_google_ai_uses_google_provider(self) -> None:
         clear_auth_caches()
         with (
-            patch("mixseek.core.auth.httpx.AsyncClient") as mock_client,
+            patch("mixseek.core.auth.httpx2.AsyncClient") as mock_client,
             patch("mixseek.core.auth.GoogleProvider") as mock_provider,
             patch("mixseek.core.auth.GoogleModel"),
         ):
-            _create_google_model_cached("gemini-flash-lite-latest", "google-gla")
+            _create_google_model_cached("gemini-flash-lite-latest", "google")
 
             mock_provider.assert_called_once_with(http_client=mock_client.return_value)
         clear_auth_caches()
 
-    def test_vertex_ai_passes_vertexai_true(self) -> None:
+    def test_vertex_ai_uses_google_cloud_provider(self) -> None:
         clear_auth_caches()
         with (
-            patch("mixseek.core.auth.httpx.AsyncClient") as mock_client,
+            patch("mixseek.core.auth.httpx2.AsyncClient") as mock_client,
             patch("mixseek.core.auth.GoogleProvider") as mock_provider,
+            patch("mixseek.core.auth.GoogleCloudProvider") as mock_cloud_provider,
             patch("mixseek.core.auth.GoogleModel"),
         ):
-            _create_google_model_cached("gemini-flash-lite-latest", "google-vertex")
+            _create_google_model_cached("gemini-flash-lite-latest", "google-cloud")
 
-            mock_provider.assert_called_once_with(vertexai=True, http_client=mock_client.return_value)
+            mock_cloud_provider.assert_called_once_with(http_client=mock_client.return_value)
+            mock_provider.assert_not_called()
         clear_auth_caches()
 
     def test_real_google_ai_model_on_installed_pydantic_ai(self) -> None:
@@ -671,9 +628,71 @@ class TestGoogleProviderArguments:
             warnings.catch_warnings(record=True) as caught,
         ):
             warnings.simplefilter("always")
-            model = _create_google_model_cached("gemini-flash-lite-latest", "google-gla")
+            model = _create_google_model_cached("gemini-flash-lite-latest", "google")
 
         assert model.base_url == "https://generativelanguage.googleapis.com/"
-        # Match by name: the category does not exist in the locked version (1.26.0)
-        assert [str(w.message) for w in caught if w.category.__name__ == "PydanticAIDeprecationWarning"] == []
+        # httpx2 クライアントと十分なタイムアウトを渡しているので、非推奨警告もタイムアウト警告も出ない
+        assert [str(w.message) for w in caught] == []
         clear_auth_caches()
+
+
+class TestGoogleProviderPrefixAliases:
+    """Pydantic AI 2.x の新名称 (`google:` / `google-cloud:`) と旧名称の両方を受け付ける。"""
+
+    @pytest.mark.parametrize(
+        ("model_id", "expected"),
+        [
+            ("google:gemini-flash-lite-latest", AuthProvider.GOOGLE_AI),
+            ("google-gla:gemini-flash-lite-latest", AuthProvider.GOOGLE_AI),
+            ("google-cloud:gemini-flash-lite-latest", AuthProvider.VERTEX_AI),
+            ("google-vertex:gemini-flash-lite-latest", AuthProvider.VERTEX_AI),
+        ],
+    )
+    def test_detect_auth_provider_accepts_new_and_legacy_prefixes(self, model_id: str, expected: AuthProvider) -> None:
+        assert detect_auth_provider(model_id) == expected
+
+    @pytest.mark.parametrize("model_id", ["googlecloud:gemini-flash-latest", "google-foo:gemini-flash-latest"])
+    def test_detect_auth_provider_rejects_unknown_google_like_prefix(self, model_id: str) -> None:
+        with pytest.raises(AuthenticationError):
+            detect_auth_provider(model_id)
+
+    @pytest.mark.parametrize(
+        ("model_id", "validator", "provider_type"),
+        [
+            ("google:gemini-flash-lite-latest", "validate_google_ai_credentials", "google"),
+            ("google-gla:gemini-flash-lite-latest", "validate_google_ai_credentials", "google"),
+            ("google-cloud:gemini-flash-lite-latest", "validate_vertex_ai_credentials", "google-cloud"),
+            ("google-vertex:gemini-flash-lite-latest", "validate_vertex_ai_credentials", "google-cloud"),
+        ],
+    )
+    def test_create_authenticated_model_strips_any_google_prefix(
+        self, model_id: str, validator: str, provider_type: str
+    ) -> None:
+        """新旧どちらのプレフィックスでも、プレフィックスを除いたモデル名でモデルが作られる。"""
+        with (
+            patch("mixseek.core.auth.validate_test_environment", return_value=False),
+            patch(f"mixseek.core.auth.{validator}") as mock_validate,
+            patch("mixseek.core.auth._create_google_model_cached") as mock_cached_model,
+        ):
+            model = create_authenticated_model(model_id)
+
+        assert model == mock_cached_model.return_value
+        mock_validate.assert_called_once()
+        mock_cached_model.assert_called_once_with("gemini-flash-lite-latest", provider_type)
+
+    def test_unsupported_model_error_suggests_new_prefixes(self) -> None:
+        with pytest.raises(AuthenticationError) as exc_info:
+            detect_auth_provider("unknown:model")
+
+        assert "'google:model-name'" in exc_info.value.suggestion
+        assert "'google-cloud:model-name'" in exc_info.value.suggestion
+
+
+def test_pydantic_ai_banner_is_disabled() -> None:
+    """mixseek は CLI の出力を自前で管理するため、pydantic-ai 2.x の初回バナーを出さない。
+
+    バナーを出さなければ、付随するバージョン確認の通信も発生しない。
+    """
+    import pydantic_ai
+
+    assert pydantic_ai.BANNER_ENABLED is False

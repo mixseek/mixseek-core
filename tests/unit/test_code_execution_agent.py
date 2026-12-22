@@ -11,6 +11,7 @@ from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from pydantic_ai import RunUsage
 
 from mixseek.models.member_agent import (
     AgentType,
@@ -28,7 +29,7 @@ def code_execution_agent_config() -> MemberAgentConfig:
     return MemberAgentConfig(
         name="test-code-agent",
         type="code_execution",
-        model="anthropic:claude-sonnet-4-5-20250929",  # Code execution requires Anthropic
+        model="anthropic:claude-sonnet-5-5",  # Code execution requires Anthropic
         system_instruction="Test instructions for code execution agent behavior.",
         tool_settings=ToolSettings(code_execution=CodeExecutionToolConfig()),
     )
@@ -243,8 +244,8 @@ class TestCodeExecutionMemberAgent:
         agent._agent = MagicMock()
         mock_result = MagicMock()
         mock_result.output = "Computed fibonacci(10) = 55"
-        mock_usage = MagicMock(total_tokens=400, prompt_tokens=150, completion_tokens=250)
-        mock_result.usage = MagicMock(return_value=mock_usage)
+        mock_usage = RunUsage(input_tokens=150, output_tokens=250, requests=1)
+        mock_result.usage = mock_usage
         agent._agent.run = AsyncMock(return_value=mock_result)
 
         result = await agent.execute("def fibonacci(n): ...")
@@ -253,6 +254,13 @@ class TestCodeExecutionMemberAgent:
         assert result.usage_info is not None
         assert "total_tokens" in result.usage_info
         assert result.usage_info["total_tokens"] == 400
+        # leader 側の集計 (input_tokens / output_tokens) が読むキーに実際の値が入る
+        assert result.usage_info["input_tokens"] == 150
+        assert result.usage_info["output_tokens"] == 250
+        assert result.usage_info["requests"] == 1
+        # 従来のキー名も互換のため同じ値で残す
+        assert result.usage_info["prompt_tokens"] == 150
+        assert result.usage_info["completion_tokens"] == 250
 
         # Should include agent type in metadata
         assert "model_id" in result.metadata
@@ -287,7 +295,7 @@ class TestCodeExecutionMemberAgent:
         config = MemberAgentConfig(
             name="default-code-agent",
             type=AgentType.CODE_EXECUTION,
-            model="anthropic:claude-sonnet-4-5-20250929",  # Code execution requires Anthropic
+            model="anthropic:claude-sonnet-5-5",  # Code execution requires Anthropic
             system_instruction="Default code execution instructions.",
         )
 
@@ -333,7 +341,7 @@ class TestCodeExecutionProviderValidation:
         config = MemberAgentConfig(
             name="test-code-agent",
             type=AgentType.CODE_EXECUTION,
-            model="google-gla:gemini-flash-lite-latest",  # ❌ Not supported
+            model="google:gemini-flash-lite-latest",  # ❌ Not supported
             system_instruction="Test agent for code execution",
         )
 
@@ -353,7 +361,7 @@ class TestCodeExecutionProviderValidation:
         config = MemberAgentConfig(
             name="test-code-agent",
             type=AgentType.CODE_EXECUTION,
-            model="google-gla:gemini-flash-lite-latest",  # ❌ Not supported (Vertex AI uses same prefix)
+            model="google:gemini-flash-lite-latest",  # ❌ Not supported (Vertex AI uses same prefix)
             system_instruction="Test agent for code execution",
         )
 
@@ -402,7 +410,7 @@ class TestCodeExecutionProviderValidation:
         config = MemberAgentConfig(
             name="test-code-agent",
             type=AgentType.CODE_EXECUTION,
-            model="anthropic:claude-sonnet-4-5-20250929",  # ✅ Supported
+            model="anthropic:claude-sonnet-5-5",  # ✅ Supported
             system_instruction="Test agent for code execution",
         )
 
@@ -411,10 +419,10 @@ class TestCodeExecutionProviderValidation:
 
         # Verify agent was created successfully
         assert agent.agent_name == "test-code-agent"
-        assert agent.config.model == "anthropic:claude-sonnet-4-5-20250929"
+        assert agent.config.model == "anthropic:claude-sonnet-5-5"
 
         # Verify authentication was called
-        mock_create_model.assert_called_once_with("anthropic:claude-sonnet-4-5-20250929")
+        mock_create_model.assert_called_once_with("anthropic:claude-sonnet-5-5")
 
         # Verify Agent class was instantiated
         assert mock_agent_class.called
@@ -427,7 +435,7 @@ class TestCodeExecutionProviderValidation:
         config = MemberAgentConfig(
             name="test-code-agent",
             type=AgentType.CODE_EXECUTION,
-            model="google-gla:gemini-flash-lite-latest",  # ❌ Not supported
+            model="google:gemini-flash-lite-latest",  # ❌ Not supported
             system_instruction="Test agent for code execution",
         )
 

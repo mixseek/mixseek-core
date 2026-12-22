@@ -9,6 +9,7 @@ These tests validate the Web Fetch Agent implementation for Issue #230.
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from pydantic_ai import RunUsage
 
 from mixseek.models.member_agent import (
     AgentType,
@@ -26,7 +27,7 @@ def web_fetch_agent_config_anthropic() -> MemberAgentConfig:
     return MemberAgentConfig(
         name="test-fetch-agent",
         type="web_fetch",
-        model="anthropic:claude-sonnet-4-5-20250929",
+        model="anthropic:claude-sonnet-5-5",
         system_instruction="Test instructions for web fetch agent behavior.",
         tool_settings=ToolSettings(
             web_fetch=WebFetchToolConfig(
@@ -44,7 +45,7 @@ def web_fetch_agent_config_google() -> MemberAgentConfig:
     return MemberAgentConfig(
         name="test-fetch-agent-google",
         type="web_fetch",
-        model="google-gla:gemini-flash-lite-latest",
+        model="google:gemini-flash-lite-latest",
         system_instruction="Test instructions for web fetch agent behavior.",
     )
 
@@ -99,6 +100,32 @@ class TestWebFetchMemberAgent:
         agent = WebFetchMemberAgent(web_fetch_agent_config_anthropic)
 
         assert agent.agent_name == "test-fetch-agent"
+        assert agent.agent_type == AgentType.WEB_FETCH
+        assert agent._agent is not None
+
+    @pytest.mark.parametrize(
+        "model",
+        [
+            "google:gemini-flash-lite-latest",
+            "google-cloud:gemini-flash-lite-latest",
+            # 旧名称も同じ意味で受け付ける
+            "google-gla:gemini-flash-lite-latest",
+            "google-vertex:gemini-flash-lite-latest",
+        ],
+    )
+    def test_agent_initialization_google_prefixes(self, model: str) -> None:
+        """新名称 (`google:` / `google-cloud:`) と旧名称のどちらの Google モデルでも初期化できる。"""
+        from mixseek.agents.member.web_fetch import WebFetchMemberAgent
+
+        config = MemberAgentConfig(
+            name="test-fetch-agent-google",
+            type="web_fetch",
+            model=model,
+            system_instruction="Test instructions for web fetch agent behavior.",
+        )
+
+        agent = WebFetchMemberAgent(config)
+
         assert agent.agent_type == AgentType.WEB_FETCH
         assert agent._agent is not None
 
@@ -283,7 +310,7 @@ class TestWebFetchMemberAgent:
         config = MemberAgentConfig(
             name="default-fetch-agent",
             type=AgentType.WEB_FETCH,
-            model="anthropic:claude-sonnet-4-5-20250929",
+            model="anthropic:claude-sonnet-5-5",
             system_instruction="Default web fetch instructions.",
         )
 
@@ -325,8 +352,8 @@ class TestWebFetchMemberAgent:
         agent._agent = MagicMock()
         mock_result = MagicMock()
         mock_result.output = "Fetched content from URL"
-        mock_usage = MagicMock(total_tokens=300, prompt_tokens=100, completion_tokens=200)
-        mock_result.usage = MagicMock(return_value=mock_usage)
+        mock_usage = RunUsage(input_tokens=100, output_tokens=200, requests=1)
+        mock_result.usage = mock_usage
         agent._agent.run = AsyncMock(return_value=mock_result)
 
         result = await agent.execute("Fetch https://example.com")
@@ -335,6 +362,13 @@ class TestWebFetchMemberAgent:
         assert result.usage_info is not None
         assert "total_tokens" in result.usage_info
         assert result.usage_info["total_tokens"] == 300
+        # leader 側の集計 (input_tokens / output_tokens) が読むキーに実際の値が入る
+        assert result.usage_info["input_tokens"] == 100
+        assert result.usage_info["output_tokens"] == 200
+        assert result.usage_info["requests"] == 1
+        # 従来のキー名も互換のため同じ値で残す
+        assert result.usage_info["prompt_tokens"] == 100
+        assert result.usage_info["completion_tokens"] == 200
 
         # Should include model_id in metadata
         assert "model_id" in result.metadata
@@ -376,7 +410,7 @@ class TestWebFetchAgentFactory:
         config = MemberAgentConfig(
             name="factory-test-agent",
             type="web_fetch",
-            model="anthropic:claude-sonnet-4-5-20250929",
+            model="anthropic:claude-sonnet-5-5",
             system_instruction="Factory test instructions.",
         )
 

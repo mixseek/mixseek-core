@@ -14,7 +14,7 @@ class Coverage(LLMJudgeMetric):
         score = metric.evaluate(
             user_query="What is Python?",
             submission="Python is a high-level programming language...",
-            model="anthropic:claude-sonnet-4-5-20250929"
+            model="anthropic:claude-sonnet-5-5"
         )
         print(f"Coverage score: {score.score}")
         ```

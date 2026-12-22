@@ -67,7 +67,7 @@ class TestCustomAgentCLIIntegration:
         config = MemberAgentConfig(
             name="cli-test-agent",
             type="custom",  # This will be cast to AgentType.CUSTOM
-            model="anthropic:claude-3-5-haiku-20241022",
+            model="anthropic:claude-haiku-5-5",
             system_instruction="Test agent",
             description="Test custom agent for CLI",
             plugin=plugin,
@@ -105,7 +105,7 @@ class TestCustomAgentCLIIntegration:
         class MockMemberConfig:
             agent_name = "mock-custom"
             agent_type = "custom"  # String from TOML
-            model = "anthropic:claude-3-5-haiku-20241022"
+            model = "anthropic:claude-haiku-5-5"
             temperature = 0.7
             max_tokens = 1024
             system_instruction = "Test"

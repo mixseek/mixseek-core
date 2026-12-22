@@ -26,7 +26,7 @@ class TestLeaderAgentConfig:
 
         # Assert
         assert config.system_instruction == "あなたはリーダーエージェントです。"
-        assert config.model == "google-gla:gemini-flash-lite-latest"  # デフォルト
+        assert config.model == "google:gemini-flash-lite-latest"  # デフォルト
         assert config.temperature is None  # デフォルト (uses model default)
 
     def test_create_without_system_prompt(self) -> None:
@@ -296,7 +296,7 @@ team_name = "Test Team"
 agent_name = "analyst"
 agent_type = "plain"
 tool_description = "論理的な分析"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 system_instruction = "あなたはアナリストです"
 temperature = 0.7
 max_tokens = 2048
@@ -338,7 +338,7 @@ system_instruction = "あなたはリーダーです"
 agent_name = "analyst"
 agent_type = "plain"
 tool_description = "分析"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 system_instruction = "test"
 temperature = 0.7
 max_tokens = 2048
@@ -370,7 +370,7 @@ max_tokens = 2048
 [agent]
 name = "web-searcher"
 type = "web_search"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.5
 max_tokens = 4096
 
@@ -454,7 +454,7 @@ tool_description = "test"
 [agent]
 name = "analyzer"
 type = "plain"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.7
 max_tokens = 2048
 
@@ -507,7 +507,7 @@ tool_description = "カスタム分析"
 [agent]
 name = "test-agent"
 type = "plain"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.7
 max_tokens = 2048
 
@@ -563,7 +563,7 @@ team_name = "Test Team"
 agent_name = "analyst"
 agent_type = "plain"
 tool_description = "分析"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 system_instruction = "test"
 temperature = 0.7
 max_tokens = 2048
@@ -592,7 +592,7 @@ max_tokens = 2048
 [agent]
 name = "test-agent"
 type = "plain"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.7
 max_tokens = 2048
 
@@ -733,7 +733,7 @@ class TestTeamSettingsToTeamConfig:
         team_settings.team_name = "Solo Team"
         team_settings.max_concurrent_members = 5
         team_settings.leader = {
-            "model": "google-gla:gemini-flash-lite-latest",
+            "model": "google:gemini-flash-lite-latest",
             "timeout_seconds": 450,
         }
         team_settings.members = []
@@ -745,7 +745,7 @@ class TestTeamSettingsToTeamConfig:
         assert team_config.team_id == "solo-team"
         assert len(team_config.members) == 0
         assert team_config.leader is not None
-        assert team_config.leader.model == "google-gla:gemini-flash-lite-latest"
+        assert team_config.leader.model == "google:gemini-flash-lite-latest"
 
     def test_integration_with_configuration_manager(self) -> None:
         """ConfigurationManager経由の変換（統合テスト）"""

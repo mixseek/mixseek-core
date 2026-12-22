@@ -33,7 +33,7 @@ class TestBasicEvaluation:
         evaluator = Evaluator(settings=settings, prompt_builder_settings=prompt_builder_settings)
 
         assert evaluator.config is not None
-        assert evaluator.config.llm_default.model == "anthropic:claude-sonnet-4-5-20250929"
+        assert evaluator.config.llm_default.model == "anthropic:claude-sonnet-5-5"
         assert evaluator.config.llm_default.max_retries == 3
         assert len(evaluator.config.metrics) == 3
 

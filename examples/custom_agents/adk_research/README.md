@@ -273,7 +273,7 @@ from mixseek.models.member_agent import (
 config = MemberAgentConfig(
     name="my-research-agent",
     type="custom",
-    model="google-gla:gemini-flash-lite-latest",
+    model="google:gemini-flash-lite-latest",
     system_instruction="You are a research assistant.",
     plugin=PluginMetadata(
         path="examples/custom_agents/adk_research/agent.py",
@@ -322,7 +322,7 @@ asyncio.run(main())
 [agent]
 type = "custom"
 name = "adk-research-agent"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.7
 max_tokens = 4096
 description = "Google ADK Deep Research Agent"

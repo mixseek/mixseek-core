@@ -24,7 +24,7 @@ async def test_plain_member_agent_captures_all_messages() -> None:
     config = MemberAgentConfig(
         name="test_plain_agent",
         type=AgentType.PLAIN,
-        model="google-gla:gemini-flash-lite-latest",
+        model="google:gemini-flash-lite-latest",
         temperature=0.7,
         max_tokens=512,
         system_instruction="You are a test agent. Respond concisely.",
@@ -49,7 +49,7 @@ async def test_plain_member_agent_captures_all_messages() -> None:
     mock_result = MagicMock()
     mock_result.output = "4"
     mock_result.all_messages.return_value = mock_messages
-    mock_usage = MagicMock(total_tokens=100, prompt_tokens=50, completion_tokens=50, requests=1)
+    mock_usage = MagicMock(total_tokens=100, input_tokens=50, output_tokens=50, requests=1)
     mock_result.usage = MagicMock(return_value=mock_usage)
 
     agent._agent.run = AsyncMock(return_value=mock_result)  # type: ignore[method-assign]
@@ -78,7 +78,7 @@ async def test_web_search_member_agent_captures_all_messages() -> None:
     config = MemberAgentConfig(
         name="test_web_search_agent",
         type=AgentType.WEB_SEARCH,
-        model="google-gla:gemini-flash-lite-latest",
+        model="google:gemini-flash-lite-latest",
         temperature=0.7,
         max_tokens=512,
         system_instruction="You are a web search agent. Respond concisely.",
@@ -103,7 +103,7 @@ async def test_web_search_member_agent_captures_all_messages() -> None:
     mock_result = MagicMock()
     mock_result.output = "Python is a high-level programming language."
     mock_result.all_messages.return_value = mock_messages
-    mock_usage = MagicMock(total_tokens=150, prompt_tokens=80, completion_tokens=70, requests=1)
+    mock_usage = MagicMock(total_tokens=150, input_tokens=80, output_tokens=70, requests=1)
     mock_result.usage = MagicMock(return_value=mock_usage)
 
     agent._agent.run = AsyncMock(return_value=mock_result)  # type: ignore[method-assign]
@@ -128,7 +128,7 @@ async def test_code_execution_member_agent_captures_all_messages() -> None:
     config = MemberAgentConfig(
         name="test_code_execution_agent",
         type=AgentType.CODE_EXECUTION,
-        model="anthropic:claude-sonnet-4-5-20250929",  # Use Anthropic model
+        model="anthropic:claude-sonnet-5-5",  # Use Anthropic model
         temperature=0.7,
         max_tokens=512,
         system_instruction="You are a code execution agent. Respond concisely.",
@@ -146,14 +146,14 @@ async def test_code_execution_member_agent_captures_all_messages() -> None:
         ),
         ModelResponse(
             parts=[TextPart(content="4")],
-            model_name="claude-sonnet-4-5-20250929",
+            model_name="claude-sonnet-5-5",
         ),
     ]
 
     mock_result = MagicMock()
     mock_result.output = "4"
     mock_result.all_messages.return_value = mock_messages
-    mock_usage = MagicMock(total_tokens=120, prompt_tokens=60, completion_tokens=60, requests=1)
+    mock_usage = MagicMock(total_tokens=120, input_tokens=60, output_tokens=60, requests=1)
     mock_result.usage = MagicMock(return_value=mock_usage)
 
     agent._agent.run = AsyncMock(return_value=mock_result)  # type: ignore[method-assign]
@@ -177,7 +177,7 @@ async def test_member_agent_all_messages_includes_system_prompt() -> None:
     config = MemberAgentConfig(
         name="test_agent",
         type=AgentType.PLAIN,
-        model="google-gla:gemini-flash-lite-latest",
+        model="google:gemini-flash-lite-latest",
         temperature=0.7,
         max_tokens=512,
         system_instruction="UNIQUE_SYSTEM_PROMPT_FOR_TESTING",
@@ -202,7 +202,7 @@ async def test_member_agent_all_messages_includes_system_prompt() -> None:
     mock_result = MagicMock()
     mock_result.output = "Test response"
     mock_result.all_messages.return_value = mock_messages
-    mock_usage = MagicMock(total_tokens=80, prompt_tokens=40, completion_tokens=40, requests=1)
+    mock_usage = MagicMock(total_tokens=80, input_tokens=40, output_tokens=40, requests=1)
     mock_result.usage = MagicMock(return_value=mock_usage)
 
     agent._agent.run = AsyncMock(return_value=mock_result)  # type: ignore[method-assign]
@@ -233,7 +233,7 @@ async def test_member_agent_all_messages_includes_user_prompt() -> None:
     config = MemberAgentConfig(
         name="test_agent",
         type=AgentType.PLAIN,
-        model="google-gla:gemini-flash-lite-latest",
+        model="google:gemini-flash-lite-latest",
         temperature=0.7,
         max_tokens=512,
         system_instruction="You are a test agent.",
@@ -258,7 +258,7 @@ async def test_member_agent_all_messages_includes_user_prompt() -> None:
     mock_result = MagicMock()
     mock_result.output = "Test response"
     mock_result.all_messages.return_value = mock_messages
-    mock_usage = MagicMock(total_tokens=90, prompt_tokens=45, completion_tokens=45, requests=1)
+    mock_usage = MagicMock(total_tokens=90, input_tokens=45, output_tokens=45, requests=1)
     mock_result.usage = MagicMock(return_value=mock_usage)
 
     agent._agent.run = AsyncMock(return_value=mock_result)  # type: ignore[method-assign]
@@ -287,7 +287,7 @@ async def test_member_agent_all_messages_includes_model_response() -> None:
     config = MemberAgentConfig(
         name="test_agent",
         type=AgentType.PLAIN,
-        model="google-gla:gemini-flash-lite-latest",
+        model="google:gemini-flash-lite-latest",
         temperature=0.7,
         max_tokens=512,
         system_instruction="You are a test agent.",
@@ -312,7 +312,7 @@ async def test_member_agent_all_messages_includes_model_response() -> None:
     mock_result = MagicMock()
     mock_result.output = "The answer is 4"
     mock_result.all_messages.return_value = mock_messages
-    mock_usage = MagicMock(total_tokens=85, prompt_tokens=42, completion_tokens=43, requests=1)
+    mock_usage = MagicMock(total_tokens=85, input_tokens=42, output_tokens=43, requests=1)
     mock_result.usage = MagicMock(return_value=mock_usage)
 
     agent._agent.run = AsyncMock(return_value=mock_result)  # type: ignore[method-assign]
@@ -338,7 +338,7 @@ async def test_member_agent_error_case_captures_all_messages() -> None:
     config = MemberAgentConfig(
         name="test_agent",
         type=AgentType.PLAIN,
-        model="google-gla:gemini-flash-lite-latest",
+        model="google:gemini-flash-lite-latest",
         temperature=0.7,
         max_tokens=512,
         system_instruction="You are a test agent.",

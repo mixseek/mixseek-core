@@ -46,7 +46,7 @@ class TestAnthropicIntegration:
         """Test evaluation with real Anthropic Claude API."""
         # Create config using Claude
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
@@ -115,7 +115,7 @@ weight = 0.3
     async def test_evaluate_poor_quality_submission(self, tmp_path: Path) -> None:
         """Test that poor quality submission receives lower scores."""
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
@@ -234,13 +234,13 @@ class TestMultiProviderIntegration:
     async def test_different_models_per_metric(self, tmp_path: Path) -> None:
         """Test evaluation with different LLM providers per metric."""
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
 name = "ClarityCoherence"
 weight = 0.4
-model = "anthropic:claude-sonnet-4-5-20250929"
+model = "anthropic:claude-sonnet-5-5"
 
 [[metrics]]
 name = "Coverage"
@@ -303,7 +303,7 @@ class TestQuickstartExamples:
         """Test Example 1 from quickstart.md: Basic evaluation."""
         # Example 1: Basic evaluation with default configuration
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
@@ -355,7 +355,7 @@ weight = 0.3
         """Test Example 2 from quickstart.md: Custom weights."""
         # Example 2: Custom metric weights
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
@@ -406,13 +406,13 @@ weight = 0.2
         """Test Example 3 from quickstart.md: Per-metric model override."""
         # Example 3: Different models per metric
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
 name = "ClarityCoherence"
 weight = 0.5
-model = "anthropic:claude-sonnet-4-5-20250929"
+model = "anthropic:claude-sonnet-5-5"
 
 [[metrics]]
 name = "Relevance"
@@ -452,7 +452,7 @@ model = "openai:gpt-4o"
     async def test_consistency_across_multiple_evaluations(self, tmp_path: Path) -> None:
         """Test that evaluation consistency meets consistency requirement (< 5% variance)."""
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]

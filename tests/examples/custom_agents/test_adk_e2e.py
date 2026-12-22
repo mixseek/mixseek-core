@@ -27,7 +27,7 @@ def get_e2e_config() -> MemberAgentConfig:
     return MemberAgentConfig(
         name="adk-research-e2e-test",
         type="custom",
-        model="google-gla:gemini-flash-lite-latest",
+        model="google:gemini-flash-lite-latest",
         temperature=0.7,
         max_tokens=4096,
         description="E2E Test ADK Research Agent",

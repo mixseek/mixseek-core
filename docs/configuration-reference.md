@@ -22,7 +22,7 @@ Leader Agentは複数のMember Agentを統括し、タスクを分配・集約�
 |-----------|---------|------------|---------|---------|-----------|----------|--------------|------|
 | system_instruction | str \| None | None | TOML/定数 | team.leader.system_instruction | - | - | オプション | システム指示（Pydantic AIのinstructions） |
 | system_prompt | str \| None | None | TOML/定数 | team.leader.system_prompt | - | - | オプション | システムプロンプト（高度な利用者向け） |
-| model | str | "openai:gpt-4o" | TOML/定数 | team.leader.model | - | - | 必須 | LLMモデル（例: openai:gpt-4o, anthropic:claude-sonnet-4-5, grok:grok-2-1212, grok-responses:grok-4-fast） |
+| model | str | "openai:gpt-4o" | TOML/定数 | team.leader.model | - | - | 必須 | LLMモデル（例: openai:gpt-4o, anthropic:claude-sonnet-5-5, grok:grok-2-1212, grok-responses:grok-4-fast） |
 | temperature | float \| None | None | TOML/定数 | team.leader.temperature | - | - | オプション | Temperature（0.0-2.0、Noneの場合はモデルデフォルト） |
 | max_tokens | int \| None | None | TOML/定数 | team.leader.max_tokens | - | - | オプション | 最大トークン数（> 0、Noneの場合はモデルデフォルト） |
 | timeout_seconds | int | 300 | TOML/定数 | team.leader.timeout_seconds | - | - | オプション | HTTPタイムアウト（秒、>= 0） |
@@ -31,7 +31,7 @@ Leader Agentは複数のMember Agentを統括し、タスクを分配・集約�
 | top_p | float \| None | None | TOML/定数 | team.leader.top_p | - | - | オプション | Top-pサンプリングパラメータ（0.0-1.0、Noneの場合はモデルデフォルト） |
 | seed | int \| None | None | TOML/定数 | team.leader.seed | - | - | オプション | ランダムシード（OpenAI/Geminiでサポート、Anthropicでは非サポート） |
 | model_settings | dict[str, Any] \| None | None | TOML/定数 | team.leader.model_settings | - | - | オプション | pydantic-ai `ModelSettings` (TypedDict) に素通しする dict。Provider 共通の追加設定を直接記述できる。`temperature` 等の個別フィールドが両方設定された場合は個別フィールドが優先 |
-| google_model_settings | dict[str, Any] \| None | None | TOML/定数 | team.leader.google_model_settings | - | - | オプション | pydantic-ai `GoogleModelSettings` (TypedDict) に素通しする dict。Google モデル（`google-gla:` / `google-vertex:`）のみ有効。他 Provider では警告ログを出し無視 |
+| google_model_settings | dict[str, Any] \| None | None | TOML/定数 | team.leader.google_model_settings | - | - | オプション | pydantic-ai `GoogleModelSettings` (TypedDict) に素通しする dict。Google モデル（`google:` / `google-cloud:`、旧名称 `google-gla:` / `google-vertex:` も可）のみ有効。他 Provider では警告ログを出し無視 |
 
 **設定例（TOML）**:
 ```toml
@@ -46,7 +46,7 @@ timeout_seconds = 300
 parallel_tool_calls = true
 
 # Google モデル固有設定の例（Gemini Thinking）
-# 上記 model を "google-gla:gemini-flash-latest" 等に切り替えたときに有効化される
+# 上記 model を "google:gemini-flash-latest" 等に切り替えたときに有効化される
 [team.leader.google_model_settings]
 google_thinking_config = { thinking_level = "HIGH", include_thoughts = true }
 ```
@@ -61,7 +61,7 @@ Member Agentは特定のタスクを実行する専門エージェントです�
 |-----------|---------|------------|---------|---------|-----------|----------|--------------|------|
 | name | str | - | TOML | agent.name | - | - | 必須 | Agent識別子 |
 | type | str | - | TOML | agent.type | - | - | 必須 | Agent種別（plain/web_search/code_execution） |
-| model | str | "google-gla:gemini-flash-lite-latest" | TOML/定数 | agent.model | - | - | 必須 | Pydantic AIモデル識別子 |
+| model | str | "google:gemini-flash-lite-latest" | TOML/定数 | agent.model | - | - | 必須 | Pydantic AIモデル識別子 |
 | temperature | float \| None | None | TOML/定数 | agent.temperature | - | - | オプション | Temperature（0.0-2.0、Noneの場合はモデルデフォルト） |
 | max_tokens | int \| None | None | TOML/定数 | agent.max_tokens | - | - | オプション | 最大トークン数（> 0、Noneの場合はモデルデフォルト） |
 | stop_sequences | list[str] \| None | None | TOML/定数 | agent.stop_sequences | - | - | オプション | 生成を停止するシーケンスのリスト |
@@ -94,7 +94,7 @@ Member Agentは特定のタスクを実行する専門エージェントです�
 [agent]
 name = "researcher"
 type = "web_search"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.7
 max_tokens = 4096
 timeout_seconds = 60
@@ -161,7 +161,7 @@ timeout_seconds = 300
 name = "researcher"
 type = "web_search"
 tool_description = "Searches the web for information"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 max_tokens = 4096
 ```
 
@@ -190,7 +190,7 @@ Evaluatorは複数のメトリクスを使用してAgent出力を評価します
 
 | 設定項目名 | データ型 | デフォルト値 | 設定方法 | TOMLキー | 環境変数名 | CLI引数名 | 必須/オプション | 説明 |
 |-----------|---------|------------|---------|---------|-----------|----------|--------------|------|
-| default_model | str | "google-gla:gemini-flash-lite-latest" | TOML/定数 | default_model | - | - | オプション | デフォルトLLMモデル |
+| default_model | str | "google:gemini-flash-lite-latest" | TOML/定数 | default_model | - | - | オプション | デフォルトLLMモデル |
 | temperature | float \| None | None | TOML/定数 | temperature | - | - | オプション | デフォルトtemperature（0.0-2.0、Noneの場合はモデルデフォルト） |
 | max_tokens | int \| None | None | TOML/定数 | max_tokens | - | - | オプション | デフォルトmax_tokens（> 0、Noneの場合はモデルデフォルト） |
 | max_retries | int | 3 | TOML/定数 | max_retries | - | - | オプション | デフォルトmax_retries（>= 0） |
@@ -222,7 +222,7 @@ Evaluatorは複数のメトリクスを使用してAgent出力を評価します
 **設定例（TOML）**:
 ```toml
 [llm_default]
-model = "anthropic:claude-sonnet-4-5-20250929"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.0
 max_tokens = 2000
 max_retries = 3
@@ -262,7 +262,7 @@ JudgmentはLLM-as-a-Judgeによるラウンド継続判定機能を提供しま�
 
 | 設定項目名 | データ型 | デフォルト値 | 設定方法 | TOMLキー | 環境変数名 | CLI引数名 | 必須/オプション | 説明 |
 |-----------|---------|------------|---------|---------|-----------|----------|--------------|------|
-| model | str | "google-gla:gemini-flash-lite-latest" | TOML/定数 | model | MIXSEEK_JUDGMENT__MODEL | - | オプション | LLMモデル（例: google-gla:gemini-flash-lite-latest、anthropic:claude-sonnet-4-5） |
+| model | str | "google:gemini-flash-lite-latest" | TOML/定数 | model | MIXSEEK_JUDGMENT__MODEL | - | オプション | LLMモデル（例: google:gemini-flash-lite-latest、anthropic:claude-sonnet-5-5） |
 | temperature | float | 0.0 | TOML/定数 | temperature | MIXSEEK_JUDGMENT__TEMPERATURE | - | オプション | Temperature（0.0-2.0、デフォルト: 0.0、決定論的判定） |
 | max_tokens | int \| None | None | TOML/定数 | max_tokens | MIXSEEK_JUDGMENT__MAX_TOKENS | - | オプション | 最大トークン数（> 0、Noneの場合はLLM側のデフォルト値） |
 | max_retries | int | 3 | TOML/定数 | max_retries | MIXSEEK_JUDGMENT__MAX_RETRIES | - | オプション | LLM API呼び出しの最大リトライ回数（>= 0） |
@@ -313,7 +313,7 @@ class ImprovementJudgment(BaseModel):
 
 ```toml
 # judgment.toml
-model = "anthropic:claude-sonnet-4-5"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.0  # 決定論的判定
 max_tokens = 1000
 max_retries = 3
@@ -338,7 +338,7 @@ google_thinking_config = { thinking_level = "MEDIUM" }
 
 ```bash
 # 環境変数で設定
-export MIXSEEK_JUDGMENT__MODEL="google-gla:gemini-flash-lite-latest"
+export MIXSEEK_JUDGMENT__MODEL="google:gemini-flash-lite-latest"
 export MIXSEEK_JUDGMENT__TEMPERATURE=0.0
 export MIXSEEK_JUDGMENT__MAX_TOKENS=1000
 export MIXSEEK_JUDGMENT__TIMEOUT_SECONDS=60

@@ -14,6 +14,8 @@ build_model_settings は TOML pass-through 設定 (model_settings / google_model
 from typing import Any, cast
 from unittest.mock import patch
 
+import pytest
+
 from mixseek.core.model_settings import build_model_settings
 
 
@@ -21,12 +23,12 @@ class TestBuildModelSettingsEmpty:
     """空入力時の挙動。"""
 
     def test_no_inputs_returns_empty(self) -> None:
-        result = build_model_settings(model_id="google-gla:gemini-flash-latest")
+        result = build_model_settings(model_id="google:gemini-flash-latest")
         assert result == {}
 
     def test_only_none_inputs_returns_empty(self) -> None:
         result = build_model_settings(
-            model_id="anthropic:claude-sonnet-4-5",
+            model_id="anthropic:claude-sonnet-5-5",
             model_settings=None,
             google_model_settings=None,
             temperature=None,
@@ -44,7 +46,7 @@ class TestIndividualFields:
 
     def test_all_individual_fields_set(self) -> None:
         result = build_model_settings(
-            model_id="anthropic:claude-sonnet-4-5",
+            model_id="anthropic:claude-sonnet-5-5",
             temperature=0.7,
             max_tokens=1024,
             stop_sequences=["END"],
@@ -86,7 +88,7 @@ class TestMergeOrder:
 
     def test_individual_field_overrides_model_settings(self) -> None:
         result = build_model_settings(
-            model_id="anthropic:claude-sonnet-4-5",
+            model_id="anthropic:claude-sonnet-5-5",
             model_settings={"temperature": 0.5, "max_tokens": 1000},
             temperature=0.0,
         )
@@ -95,7 +97,7 @@ class TestMergeOrder:
 
     def test_google_model_settings_overrides_model_settings_on_google(self) -> None:
         result = build_model_settings(
-            model_id="google-gla:gemini-flash-latest",
+            model_id="google:gemini-flash-latest",
             model_settings={"temperature": 0.5},
             google_model_settings={"temperature": 0.3},
         )
@@ -104,7 +106,7 @@ class TestMergeOrder:
 
     def test_individual_field_overrides_google_model_settings(self) -> None:
         result = build_model_settings(
-            model_id="google-gla:gemini-flash-latest",
+            model_id="google:gemini-flash-latest",
             model_settings={"temperature": 0.5},
             google_model_settings={"temperature": 0.3},
             temperature=0.0,
@@ -117,7 +119,7 @@ class TestGoogleModelSettings:
 
     def test_google_gla_applies_google_settings(self) -> None:
         result = build_model_settings(
-            model_id="google-gla:gemini-flash-latest",
+            model_id="google:gemini-flash-latest",
             google_model_settings={"google_thinking_config": {"thinking_level": "HIGH"}},
         )
         # google_thinking_config は GoogleModelSettings 固有キーのため、
@@ -126,7 +128,7 @@ class TestGoogleModelSettings:
 
     def test_google_vertex_applies_google_settings(self) -> None:
         result = build_model_settings(
-            model_id="google-vertex:gemini-flash-latest",
+            model_id="google-cloud:gemini-flash-latest",
             google_model_settings={"google_thinking_config": {"include_thoughts": True}},
         )
         assert cast(dict[str, Any], result)["google_thinking_config"] == {"include_thoughts": True}
@@ -134,7 +136,7 @@ class TestGoogleModelSettings:
     def test_non_google_model_warns_and_ignores(self) -> None:
         with patch("mixseek.core.model_settings.logger") as mock_logger:
             result = build_model_settings(
-                model_id="anthropic:claude-sonnet-4-5",
+                model_id="anthropic:claude-sonnet-5-5",
                 google_model_settings={"google_thinking_config": {"thinking_level": "HIGH"}},
             )
         assert result == {}, "非 Google モデルでは google_model_settings は無視される"
@@ -168,7 +170,7 @@ class TestCombinedScenarios:
     def test_thinking_on_google_with_individual_fields(self) -> None:
         """Google モデルで Thinking を有効化しつつ個別 temperature/max_tokens を指定。"""
         result = build_model_settings(
-            model_id="google-gla:gemini-flash-latest",
+            model_id="google:gemini-flash-latest",
             model_settings={"parallel_tool_calls": True},
             google_model_settings={
                 "google_thinking_config": {"thinking_level": "HIGH", "include_thoughts": True},
@@ -185,7 +187,7 @@ class TestCombinedScenarios:
     def test_model_settings_only_on_non_google(self) -> None:
         """Anthropic モデルで model_settings + 個別フィールド。"""
         result = build_model_settings(
-            model_id="anthropic:claude-sonnet-4-5",
+            model_id="anthropic:claude-sonnet-5-5",
             model_settings={"extra_headers": {"anthropic-beta": "interleaved-thinking-2025-05-14"}},
             temperature=0.5,
             max_tokens=4096,
@@ -193,3 +195,58 @@ class TestCombinedScenarios:
         assert result["extra_headers"] == {"anthropic-beta": "interleaved-thinking-2025-05-14"}
         assert result["temperature"] == 0.5
         assert result["max_tokens"] == 4096
+
+
+class TestGoogleProviderPrefixAliases:
+    """新名称 (`google:` / `google-cloud:`) でも google_model_settings がマージされる。"""
+
+    @pytest.mark.parametrize(
+        "model_id",
+        [
+            "google:gemini-flash-latest",
+            "google-cloud:gemini-flash-latest",
+            "google-gla:gemini-flash-latest",
+            "google-vertex:gemini-flash-latest",
+        ],
+    )
+    def test_google_model_settings_merged(self, model_id: str) -> None:
+        result = build_model_settings(model_id=model_id, google_model_settings={"temperature": 0.3})
+        assert result["temperature"] == 0.3
+
+
+class TestLegacyGoogleServiceTierKeys:
+    """pydantic-ai 2.x で無視される旧サービスティアキーは、値を変換せず警告だけ出す。"""
+
+    @pytest.mark.parametrize(
+        ("legacy_key", "replacement"),
+        [
+            ("google_vertex_service_tier", "google_cloud_service_tier"),
+            ("google_service_tier", "service_tier"),
+        ],
+    )
+    def test_warns_about_legacy_key(self, legacy_key: str, replacement: str) -> None:
+        with patch("mixseek.core.model_settings.logger") as mock_logger:
+            result = build_model_settings(
+                model_id="google-cloud:gemini-flash-latest",
+                google_model_settings={legacy_key: "pt_only"},
+            )
+
+        mock_logger.warning.assert_called_once()
+        message = mock_logger.warning.call_args[0][0]
+        extra = mock_logger.warning.call_args.kwargs["extra"]
+        assert "ignored" in message
+        assert extra["legacy_key"] == legacy_key
+        assert extra["replacement_key"] == replacement
+        assert extra["model_id"] == "google-cloud:gemini-flash-latest"
+        # 変換はしない: 旧キーはそのまま素通しされ、新キーは追加されない
+        assert cast(dict[str, Any], result)[legacy_key] == "pt_only"
+        assert replacement not in result
+
+    def test_no_warning_for_current_keys(self) -> None:
+        with patch("mixseek.core.model_settings.logger") as mock_logger:
+            build_model_settings(
+                model_id="google-cloud:gemini-flash-latest",
+                google_model_settings={"google_cloud_service_tier": "pt_only", "service_tier": "flex"},
+            )
+
+        mock_logger.warning.assert_not_called()

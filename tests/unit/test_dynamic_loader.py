@@ -19,7 +19,7 @@ def mock_config():
     return MemberAgentConfig(
         name="test-custom-agent",
         type="custom",
-        model="anthropic:claude-3-5-haiku-20241022",
+        model="anthropic:claude-haiku-5-5",
         system_instruction="Test agent for custom loading",
         description="Test custom agent",
     )

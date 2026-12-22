@@ -9,14 +9,14 @@ class JudgmentAPIError(Exception):
 
     Attributes:
         message: Error message describing the failure
-        provider: LLM provider that failed (e.g., "anthropic", "openai", "google-gla")
+        provider: LLM provider that failed (e.g., "anthropic", "openai", "google")
         retry_count: Number of retry attempts made
 
     Example:
         ```python
         raise JudgmentAPIError(
             "Failed to judge improvement prospects after 3 retries: API key invalid",
-            provider="google-gla",
+            provider="google",
             retry_count=3
         )
         ```
@@ -32,7 +32,7 @@ class JudgmentAPIError(Exception):
 
         Args:
             message: Error message describing the failure
-            provider: LLM provider that failed (e.g., "anthropic", "openai", "google-gla")
+            provider: LLM provider that failed (e.g., "anthropic", "openai", "google")
             retry_count: Number of retry attempts made
         """
         super().__init__(message)

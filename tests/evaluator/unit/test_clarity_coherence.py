@@ -57,7 +57,7 @@ class TestClarityCoherenceMetric:
         result = await metric.evaluate(
             user_query="What is Python?",
             submission="Python is a high-level programming language...",
-            model="anthropic:claude-sonnet-4-5-20250929",
+            model="anthropic:claude-sonnet-5-5",
             prompt_builder_settings=PromptBuilderSettings(),
         )
 
@@ -76,7 +76,7 @@ class TestClarityCoherenceMetric:
         metric = ClarityCoherence()
         user_query = "What is Python?"
         submission = "Python is a programming language"
-        model = "anthropic:claude-sonnet-4-5-20250929"
+        model = "anthropic:claude-sonnet-5-5"
         settings = PromptBuilderSettings()
 
         await metric.evaluate(
@@ -105,9 +105,9 @@ class TestClarityCoherenceMetric:
 
         metric = ClarityCoherence()
         models = [
-            "anthropic:claude-sonnet-4-5-20250929",
+            "anthropic:claude-sonnet-5-5",
             "openai:gpt-5",
-            "google-gla:gemini-flash-lite-latest",
+            "google:gemini-flash-lite-latest",
         ]
 
         for model in models:

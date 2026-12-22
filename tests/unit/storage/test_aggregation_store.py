@@ -234,7 +234,9 @@ class TestLoadRoundHistory:
         # Then: 完全復元（型チェック合格）
         assert len(restored_messages) == 1
         assert isinstance(restored_messages[0], ModelRequest)
-        assert restored_messages[0].parts[0].content == "Original prompt"
+        restored_part = restored_messages[0].parts[0]
+        assert isinstance(restored_part, UserPromptPart)
+        assert restored_part.content == "Original prompt"
 
 
 class TestLeaderBoard:

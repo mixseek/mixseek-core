@@ -78,7 +78,7 @@ team_name = "E2E Test Team"
 [[team.members]]
 agent_name = "agent1"
 agent_type = "plain"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.2
 max_tokens = 4096
 tool_description = "Agent 1"
@@ -115,7 +115,7 @@ team_name = "Workspace 2 Team"
 [[team.members]]
 agent_name = "agent1"
 agent_type = "plain"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.2
 max_tokens = 4096
 tool_description = "Agent 1"
@@ -234,7 +234,7 @@ team_name = "Trace Test"
 [[team.members]]
 agent_name = "agent1"
 agent_type = "plain"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.5
 max_tokens = 8000
 tool_description = "Agent 1"
@@ -274,7 +274,7 @@ class TestBackwardCompatibilityE2E:
         evaluator_toml.write_text(
             """
 [llm_default]
-model = "anthropic:claude-sonnet-4-5-20250929"
+model = "anthropic:claude-sonnet-5-5"
 temperature = 0.3
 max_tokens = 3000
 max_retries = 5
@@ -289,7 +289,7 @@ weight = 1.0
         evaluation_config = EvaluationConfig.from_toml_file(workspace)
 
         # Assert: Legacy API still works
-        assert evaluation_config.llm_default.model == "anthropic:claude-sonnet-4-5-20250929"
+        assert evaluation_config.llm_default.model == "anthropic:claude-sonnet-5-5"
         assert evaluation_config.llm_default.temperature == 0.3
         assert evaluation_config.llm_default.max_retries == 5
 
@@ -345,7 +345,7 @@ class TestMemberAgentConfigGenerationE2E:
         member_settings = MemberAgentSettings(
             agent_name="test_agent",
             agent_type="plain",
-            model="google-gla:gemini-flash-lite-latest",
+            model="google:gemini-flash-lite-latest",
             temperature=0.5,
             max_tokens=8000,
             tool_description="Test Agent",
@@ -358,7 +358,7 @@ class TestMemberAgentConfigGenerationE2E:
         # Assert: All fields preserved
         assert member_config.name == "test_agent"
         assert member_config.type == "plain"
-        assert member_config.model == "google-gla:gemini-flash-lite-latest"
+        assert member_config.model == "google:gemini-flash-lite-latest"
         assert member_config.temperature == 0.5
         assert member_config.max_tokens == 8000
         assert member_config.description == ""  # agent_data=Noneなのでデフォルト
@@ -385,7 +385,7 @@ team_name = "Issue 146 Test"
 [[team.members]]
 agent_name = "agent1"
 agent_type = "plain"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.2
 max_tokens = 4096
 tool_description = "Agent 1"
@@ -459,7 +459,7 @@ team_name = "US6 Test"
 [[team.members]]
 agent_name = "agent1"
 agent_type = "plain"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.2
 max_tokens = 4096
 tool_description = "Agent 1"

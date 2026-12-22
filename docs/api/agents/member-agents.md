@@ -33,7 +33,7 @@ from mixseek.models.member_agent import MemberAgentConfig, AgentInstructions
 config = MemberAgentConfig(
     name="my-agent",
     type="plain",
-    model="google-gla:gemini-flash-lite-latest",
+    model="google:gemini-flash-lite-latest",
     temperature=0.2,
     max_tokens=2048,
     instructions=AgentInstructions(text="You are a helpful assistant."),
@@ -45,7 +45,7 @@ config = MemberAgentConfig(
 
 - `name: str` - エージェントの一意な識別子（必須）
 - `type: str` - エージェントタイプ（必須、標準タイプ: "plain", "web_search", "code_execution"、またはカスタム文字列）
-- `model: str` - Pydantic AIモデル識別子（デフォルト: "google-gla:gemini-flash-lite-latest"）。標準タイプでは `google-gla:`, `google-vertex:`, `openai:`, `anthropic:`, `grok:`, `grok-responses:` のプレフィックスが必須。`type="custom"` では任意のプレフィックスが使用可能
+- `model: str` - Pydantic AIモデル識別子（デフォルト: "google:gemini-flash-lite-latest"）。標準タイプでは `google:`, `google-cloud:`, `openai:`, `anthropic:`, `grok:`, `grok-responses:` のプレフィックスが必須。`type="custom"` では任意のプレフィックスが使用可能
 - `temperature: float` - 応答のランダム性（0.0-1.0、デフォルト: 0.2）
 - `max_tokens: int` - 最大トークン数（1-8192、デフォルト: 2048）
 - `instructions: AgentInstructions` - エージェントへの指示（必須）
@@ -379,10 +379,10 @@ config = loader.load_from_toml("agent.toml")
 from mixseek.core.auth import create_authenticated_model
 
 # Google Gemini
-model = create_authenticated_model("google-gla:gemini-flash-lite-latest")
+model = create_authenticated_model("google:gemini-flash-lite-latest")
 
 # Anthropic Claude
-model = create_authenticated_model("anthropic:claude-sonnet-4-5-20250929")
+model = create_authenticated_model("anthropic:claude-sonnet-5-5")
 ```
 
 関数：
@@ -394,9 +394,9 @@ model = create_authenticated_model("anthropic:claude-sonnet-4-5-20250929")
 
 サポートされているプロバイダー：
 
-- Google Gemini: `google-gla:model-name`
+- Google Gemini: `google:model-name`
   - 環境変数: `GOOGLE_API_KEY`
-- Vertex AI: `google-vertex:model-name`
+- Vertex AI: `google-cloud:model-name`
   - 環境変数: `GOOGLE_APPLICATION_CREDENTIALS`, `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`
 - Anthropic Claude: `anthropic:model-name`
   - 環境変数: `ANTHROPIC_API_KEY`
@@ -417,7 +417,7 @@ execution_id = logger.log_execution_start(
     agent_name="my-agent",
     agent_type="plain",
     task="Sample task",
-    model_id="google-gla:gemini-flash-lite-latest"
+    model_id="google:gemini-flash-lite-latest"
 )
 
 # 実行完了ログ
@@ -505,7 +505,7 @@ MemberAgentFactory.register_agent(custom_type, CustomMemberAgent)
 config = MemberAgentConfig(
     name="my-custom-agent",
     type=custom_type,
-    model="google-gla:gemini-flash-lite-latest",
+    model="google:gemini-flash-lite-latest",
     instructions=AgentInstructions(text="Custom instructions")
 )
 agent = MemberAgentFactory.create_agent(config)

@@ -4,6 +4,8 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
+import pytest
+
 from mixseek.config import ConfigurationManager, LeaderAgentSettings, OrchestratorSettings
 from mixseek.config.sources.tracing_source import SourceTrace
 
@@ -242,6 +244,54 @@ class TestDefaultConfigWarningUsesExtra:
             assert "\n{" not in msg
             assert "default_configuration" in extra
             assert isinstance(extra["default_configuration"], dict)
+
+
+class TestRelativeWorkspaceConfigPath:
+    """相対パスのワークスペースで設定ファイルパスが二重化されないことのテスト（Issue #117）"""
+
+    CASES = [
+        ("get_evaluator_settings", "evaluator.toml", "", "default_model", "openai:custom-model"),
+        ("get_judgment_settings", "judgment.toml", "", "model", "openai:custom-model"),
+        (
+            "get_prompt_builder_settings",
+            "prompt_builder.toml",
+            "[prompt_builder]\n",
+            "team_user_prompt",
+            "custom prompt",
+        ),
+    ]
+
+    @pytest.mark.unit
+    @pytest.mark.parametrize("workspace_is_relative", [True, False])
+    @pytest.mark.parametrize("explicit", [True, False])
+    @pytest.mark.parametrize(
+        ("method", "file_name", "section", "field", "value"), CASES, ids=["evaluator", "judgment", "prompt_builder"]
+    )
+    def test_config_file_is_loaded(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        method: str,
+        file_name: str,
+        section: str,
+        field: str,
+        value: str,
+        explicit: bool,
+        workspace_is_relative: bool,
+    ) -> None:
+        """デフォルト位置・明示指定のどちらでもワークスペース内の設定が読み込まれる"""
+        configs_dir = tmp_path / "workspaces" / "sample" / "configs"
+        configs_dir.mkdir(parents=True)
+        (configs_dir / file_name).write_text(f'{section}{field} = "{value}"\n', encoding="utf-8")
+        monkeypatch.chdir(tmp_path)
+
+        workspace = Path("workspaces/sample")
+        manager = ConfigurationManager(workspace=workspace if workspace_is_relative else tmp_path / workspace)
+        args = [f"configs/{file_name}"] if explicit else []
+
+        settings = getattr(manager, method)(*args)
+
+        assert getattr(settings, field) == value
 
 
 class TestCLIArgumentsIntegration:

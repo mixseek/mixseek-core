@@ -607,12 +607,14 @@ class ConfigurationManager:
                     f"Please check the path specified in evaluator_config."
                 )
 
-            return self.load_evaluation_settings(config_path, **extra_kwargs)
+            # 相対パスは load_evaluation_settings() 側で workspace 基準に解決されるため、結合前のパスを渡す
+            return self.load_evaluation_settings(Path(evaluator_config), **extra_kwargs)
 
         # evaluator_config が未指定の場合、デフォルトパスを試す
-        default_config = self.workspace / "configs" / "evaluator.toml"
+        default_path = Path("configs") / "evaluator.toml"
+        default_config = self.workspace / default_path
         if default_config.exists():
-            return self.load_evaluation_settings(default_config, **extra_kwargs)
+            return self.load_evaluation_settings(default_path, **extra_kwargs)
 
         # ファイルが存在しない場合はデフォルト値で初期化
         default_settings = EvaluatorSettings()
@@ -719,12 +721,14 @@ class ConfigurationManager:
                     f"Please check the path specified in judgment_config."
                 )
 
-            return self.load_judgment_settings(config_path, **extra_kwargs)
+            # 相対パスは load_judgment_settings() 側で workspace 基準に解決されるため、結合前のパスを渡す
+            return self.load_judgment_settings(Path(judgment_config), **extra_kwargs)
 
         # judgment_config が未指定の場合、デフォルトパスを試す
-        default_config = self.workspace / "configs" / "judgment.toml"
+        default_path = Path("configs") / "judgment.toml"
+        default_config = self.workspace / default_path
         if default_config.exists():
-            return self.load_judgment_settings(default_config, **extra_kwargs)
+            return self.load_judgment_settings(default_path, **extra_kwargs)
 
         # ファイルが存在しない場合はデフォルト値で初期化
         default_settings = JudgmentSettings()
@@ -871,12 +875,14 @@ class ConfigurationManager:
                     f"Please check the path specified in prompt_builder_config."
                 )
 
-            return self.load_prompt_builder_settings(config_path, **extra_kwargs)
+            # 相対パスは load_prompt_builder_settings() 側で workspace 基準に解決されるため、結合前のパスを渡す
+            return self.load_prompt_builder_settings(Path(prompt_builder_config), **extra_kwargs)
 
         # prompt_builder_config が未指定の場合、デフォルトパスを試す
-        default_config = self.workspace / "configs" / "prompt_builder.toml"
+        default_path = Path("configs") / "prompt_builder.toml"
+        default_config = self.workspace / default_path
         if default_config.exists():
-            return self.load_prompt_builder_settings(default_config, **extra_kwargs)
+            return self.load_prompt_builder_settings(default_path, **extra_kwargs)
 
         # ファイルが存在しない場合はデフォルト値で初期化
         default_settings = PromptBuilderSettings()

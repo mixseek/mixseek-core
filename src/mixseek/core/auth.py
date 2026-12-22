@@ -84,7 +84,7 @@ def detect_auth_provider(model_id: str) -> AuthProvider:
     Args:
         model_id: Model identifier (e.g., "google:gemini-flash-lite-latest",
             "google-cloud:gemini-flash-lite-latest"). The legacy "google-gla:" and
-            "google-cloud:" prefixes are accepted as aliases.
+            "google-vertex:" prefixes are accepted as aliases.
 
     Returns:
         AuthProvider: Required authentication provider

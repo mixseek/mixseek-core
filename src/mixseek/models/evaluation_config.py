@@ -33,7 +33,7 @@ class MetricConfig(BaseModel):
         [[metrics]]
         name = "ClarityCoherence"
         weight = 0.4
-        model = "anthropic:claude-sonnet-5-5"
+        model = "google:gemini-flash-lite-latest"
         system_instruction = "Custom instruction..."
         temperature = 0.0
         max_tokens = 1000
@@ -51,7 +51,7 @@ class MetricConfig(BaseModel):
         metric = MetricConfig(
             name="ClarityCoherence",
             weight=0.4,
-            model="anthropic:claude-sonnet-5-5",
+            model="google:gemini-flash-lite-latest",
             system_instruction="Custom instruction...",
             temperature=0.0
         )
@@ -234,7 +234,7 @@ class LLMDefaultConfig(BaseModel):
     Example TOML:
         ```toml
         [llm_default]
-        model = "anthropic:claude-sonnet-5-5"
+        model = "google:gemini-flash-lite-latest"
         temperature = 0.0
         max_tokens = 2000
         max_retries = 3
@@ -390,7 +390,7 @@ class EvaluationConfig(BaseModel):
     Example TOML:
         ```toml
         [llm_default]
-        model = "anthropic:claude-sonnet-5-5"
+        model = "google:gemini-flash-lite-latest"
         temperature = 0.0
         max_tokens = 2000
         max_retries = 3

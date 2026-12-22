@@ -222,7 +222,7 @@ Evaluatorは複数のメトリクスを使用してAgent出力を評価します
 **設定例（TOML）**:
 ```toml
 [llm_default]
-model = "anthropic:claude-sonnet-5-5"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.0
 max_tokens = 2000
 max_retries = 3
@@ -313,7 +313,7 @@ class ImprovementJudgment(BaseModel):
 
 ```toml
 # judgment.toml
-model = "anthropic:claude-sonnet-5-5"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.0  # 決定論的判定
 max_tokens = 1000
 max_retries = 3

@@ -78,7 +78,6 @@ name = "anthropic_fetcher"
 type = "web_fetch"
 tool_description = "Anthropic Claudeによる高品質なURLコンテンツ分析。引用機能有効、詳細なパラメータ制御が可能。技術文書や詳細な分析が必要な場合に使用。"
 model = "anthropic:claude-sonnet-5-5"
-temperature = 0.3
 max_tokens = 8192
 
 [team.members.system_instruction]

@@ -20,7 +20,7 @@ class EvaluationTomlSource(PydanticBaseSettingsSource):
 
     TOMLファイル形式:
         [llm_default]
-        model = "anthropic:claude-sonnet-5-5"
+        model = "google:gemini-flash-lite-latest"
         temperature = 0.0
         max_tokens = 2000
         max_retries = 3

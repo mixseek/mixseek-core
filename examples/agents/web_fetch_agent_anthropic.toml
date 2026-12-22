@@ -17,7 +17,6 @@
 name = "claude-web-fetch-agent"
 type = "web_fetch"
 model = "anthropic:claude-sonnet-5-5"
-temperature = 0.3
 max_tokens = 8192
 tool_description = "Anthropic Claudeによる高度なURLコンテンツ取得・分析エージェント"
 

@@ -166,7 +166,6 @@ name = "code_executor"
 type = "code_execution"
 tool_description = "Pythonコードを実行してデータ処理を行います"
 model = "anthropic:claude-sonnet-5-5"
-temperature = 0.0
 max_tokens = 4096
 
 [team.members.system_instruction]

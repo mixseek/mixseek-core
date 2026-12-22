@@ -121,7 +121,6 @@ Grokモデルは`grok-responses:`プレフィックスを使用することで�
 name = "url-reader"
 type = "web_fetch"
 model = "anthropic:claude-sonnet-5-5"
-temperature = 0.2
 max_tokens = 4096
 system_instruction = "あなたはWebページの内容を分析するエージェントです。URLから取得した情報を正確に要約し、重要なポイントを抽出してください。"
 description = "Web page content fetching and analysis"
@@ -204,7 +203,6 @@ Pythonコードを実行できるエージェントです。計算やデータ�
 name = "data-analyst"
 type = "code_execution"
 model = "anthropic:claude-sonnet-5-5"
-temperature = 0.1 # 省略可（省略時はモデルのデフォルト値を使用）
 max_tokens = 4096
 system_instruction = "You are a data analyst with code execution capabilities. Use Python code to perform calculations and data analysis. Always explain your approach and interpret the results."
 description = "Data analysis and code execution"
@@ -289,6 +287,11 @@ text = """System prompt for the agent."""
 [agent.metadata]
 version = "1.0.0"
 author = "Your Name"
+```
+
+```{note}
+Claude 5.5 系（`claude-sonnet-5-5` / `claude-haiku-5-5`）は `temperature` を受け付けません。
+指定しても無視され、実行時に警告が出るため、これらのモデルでは `temperature` を省略してください。
 ```
 
 ## 使用方法

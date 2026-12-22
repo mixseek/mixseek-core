@@ -258,7 +258,7 @@ class LLMJudgeMetric(BaseMetric):
             score = await metric.evaluate(
                 user_query="What is Python?",
                 submission="Python is a high-level programming language...",
-                model="anthropic:claude-sonnet-5-5",
+                model="google:gemini-flash-lite-latest",
                 prompt_builder_settings=settings,
                 temperature=0.0,
                 max_tokens=2000,

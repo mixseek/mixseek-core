@@ -58,3 +58,24 @@ class TestBundledMemberAgentLoader:
         agents = loader.list_available()
 
         assert set(agents) == {"plain", "web-search", "code-exec"}
+
+
+class TestBundledAgentSamplingSettings:
+    """同梱エージェントの TOML に、モデルが受け付けないサンプリング設定を残さない。"""
+
+    def test_claude_agents_do_not_set_temperature(self) -> None:
+        """Claude 5.5 系は temperature を無視して警告を出すため、同梱設定では指定しない。"""
+        import tomllib
+
+        import mixseek.config.agents as bundled_agents
+
+        agents_dir = Path(next(iter(bundled_agents.__path__)))
+        claude_agents = {}
+        for toml_file in sorted(agents_dir.glob("*.toml")):
+            agent = tomllib.loads(toml_file.read_text(encoding="utf-8"))["agent"]
+            if agent["model"].startswith("anthropic:"):
+                claude_agents[toml_file.name] = agent
+
+        assert set(claude_agents) == {"code-exec.toml", "web-fetch.toml"}
+        for name, agent in claude_agents.items():
+            assert "temperature" not in agent, name

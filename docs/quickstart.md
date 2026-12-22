@@ -538,7 +538,6 @@ type = "code_execution"
 tool_description = "Pythonコードで計算を実行します"
 model = "anthropic:claude-sonnet-5-5"
 system_instruction = "You are a calculator. Execute Python code for numerical computations."
-temperature = 0.0
 max_tokens = 2048
 EOF
 ```

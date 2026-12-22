@@ -5,7 +5,6 @@
 name = "claude-code-execution-agent"
 type = "code_execution"
 model = "anthropic:claude-sonnet-5-5"
-temperature = 0.1 # 省略可（省略時はモデルのデフォルト値を使用）
 max_tokens = 4096
 tool_description = "Anthropic Claudeによる高度なコード生成・実行エージェント"
 

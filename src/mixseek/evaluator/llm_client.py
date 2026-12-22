@@ -65,7 +65,7 @@ async def evaluate_with_llm(
         result = await evaluate_with_llm(
             instruction="You are an expert evaluator...",
             user_prompt="Evaluate this response...",
-            model="anthropic:claude-sonnet-5-5",
+            model="google:gemini-flash-lite-latest",
             temperature=0.0,
             max_tokens=2000,
             response_model=ClarityCoherenceScore,

@@ -1366,7 +1366,7 @@ wheels = [
 
 [[package]]
 name = "mixseek-core"
-version = "0.1.0a23"
+version = "0.1.0a24"
 source = { editable = "." }
 dependencies = [
     { name = "duckdb" },

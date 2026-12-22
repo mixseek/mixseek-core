@@ -55,7 +55,7 @@ class TestCoverage:
         result = await metric.evaluate(
             user_query="What is Python?",
             submission="Python is a high-level programming language...",
-            model="anthropic:claude-sonnet-4-5-20250929",
+            model="anthropic:claude-sonnet-5-5",
             prompt_builder_settings=PromptBuilderSettings(),
         )
 
@@ -102,9 +102,9 @@ class TestCoverage:
 
         metric = Coverage()
         models = [
-            "anthropic:claude-sonnet-4-5-20250929",
+            "anthropic:claude-sonnet-5-5",
             "openai:gpt-5",
-            "google-gla:gemini-flash-lite-latest",
+            "google:gemini-flash-lite-latest",
         ]
 
         for model in models:

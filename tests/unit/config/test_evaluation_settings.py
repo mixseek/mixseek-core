@@ -23,7 +23,7 @@ class TestLoadEvaluationSettings:
 
         # Assert
         assert isinstance(evaluator_settings, EvaluatorSettings)
-        assert evaluator_settings.default_model == "anthropic:claude-sonnet-4-5-20250929"
+        assert evaluator_settings.default_model == "anthropic:claude-sonnet-5-5"
         assert evaluator_settings.temperature == 0.0
         assert evaluator_settings.max_tokens == 2000
         assert evaluator_settings.max_retries == 3
@@ -49,7 +49,7 @@ class TestLoadEvaluationSettings:
         if "default_model" in traces:
             trace = traces["default_model"]
             assert trace.source_type in ("cli", "toml", "env"), "Valid source type"
-            assert trace.value == "anthropic:claude-sonnet-4-5-20250929"
+            assert trace.value == "anthropic:claude-sonnet-5-5"
             assert trace.source_name in ("CLI", "TOML", "evaluator.toml", "environment_variables")
 
     def test_load_evaluation_settings_file_not_found(self) -> None:
@@ -77,7 +77,7 @@ class TestLoadEvaluationSettings:
         # Assert: CLI引数が優先される
         assert evaluator_settings.temperature == 0.9  # CLI override
         assert evaluator_settings.max_tokens == 8000  # CLI override
-        assert evaluator_settings.default_model == "anthropic:claude-sonnet-4-5-20250929"  # TOML value
+        assert evaluator_settings.default_model == "anthropic:claude-sonnet-5-5"  # TOML value
 
     def test_load_evaluation_settings_with_extra_kwargs(self, temp_workspace: Path) -> None:
         """追加引数による設定。"""
@@ -105,7 +105,7 @@ class TestLoadEvaluationSettings:
         evaluator_settings = manager.load_evaluation_settings(toml_file)
 
         # Assert: 正しく読み込める
-        assert evaluator_settings.default_model == "anthropic:claude-sonnet-4-5-20250929"
+        assert evaluator_settings.default_model == "anthropic:claude-sonnet-5-5"
         assert len(evaluator_settings.metrics) == 3
 
     def test_metrics_dynamic_array_support(self, temp_workspace: Path) -> None:
@@ -143,7 +143,7 @@ class TestEvaluatorSettingsToEvaluationConfig:
 
         # Assert
         assert isinstance(evaluation_config, EvaluationConfig)
-        assert evaluation_config.llm_default.model == "anthropic:claude-sonnet-4-5-20250929"
+        assert evaluation_config.llm_default.model == "anthropic:claude-sonnet-5-5"
         assert evaluation_config.llm_default.temperature == 0.0
         assert evaluation_config.llm_default.max_tokens == 2000
         assert evaluation_config.llm_default.max_retries == 3
@@ -189,7 +189,7 @@ class TestEvaluationConfigFromTomlFileMigration:
 
         # Assert: 正しく読み込める（内部実装は新システムを使用）
         assert isinstance(evaluation_config, EvaluationConfig)
-        assert evaluation_config.llm_default.model == "anthropic:claude-sonnet-4-5-20250929"
+        assert evaluation_config.llm_default.model == "anthropic:claude-sonnet-5-5"
         assert len(evaluation_config.metrics) == 3
 
     def test_from_toml_file_backward_compatibility(self, temp_workspace: Path) -> None:

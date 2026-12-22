@@ -42,7 +42,7 @@ def sample_member_agent_config() -> MemberAgentConfig:
     return MemberAgentConfig(
         name="test-adk-agent",
         type="custom",
-        model="google-gla:gemini-flash-lite-latest",
+        model="google:gemini-flash-lite-latest",
         temperature=0.7,
         max_tokens=4096,
         description="Test ADK Research Agent",
@@ -72,7 +72,7 @@ def sample_member_agent_config_missing_settings() -> MemberAgentConfig:
     return MemberAgentConfig(
         name="test-adk-agent-no-settings",
         type="custom",
-        model="google-gla:gemini-flash-lite-latest",
+        model="google:gemini-flash-lite-latest",
         system_instruction="You are a research assistant.",
         plugin=PluginMetadata(
             path="/app/examples/custom_agents/adk_research/agent.py",

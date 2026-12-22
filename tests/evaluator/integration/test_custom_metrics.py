@@ -115,7 +115,7 @@ class TestCustomMetricRegistration:
         """Test registering a custom metric and using it in evaluation."""
         # Create config with custom metric
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
@@ -159,7 +159,7 @@ weight = 1.0
     ) -> None:
         """Test that custom metric results appear alongside built-in metrics."""
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
@@ -231,7 +231,7 @@ class TestCustomMetricValidation:
 
         # But evaluation should fail because evaluate() returns None, not MetricScore
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
@@ -266,7 +266,7 @@ weight = 1.0
     ) -> None:
         """Test that using unregistered custom metric raises ValueError."""
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
@@ -307,7 +307,7 @@ class TestMixedMetrics:
     ) -> None:
         """Test evaluation with both built-in and custom metrics."""
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
@@ -378,7 +378,7 @@ weight = 0.4
     ) -> None:
         """Test that custom metric with same name as built-in overrides it."""
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
@@ -436,7 +436,7 @@ class TestRuleBasedMetrics:
     ) -> None:
         """Test custom metric using deterministic rules without LLM."""
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
@@ -501,7 +501,7 @@ weight = 1.0
     ) -> None:
         """Test that rule-based metric returns consistent results (no variance)."""
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
@@ -542,7 +542,7 @@ weight = 1.0
     ) -> None:
         """Test evaluation with both LLM-based and rule-based metrics."""
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]

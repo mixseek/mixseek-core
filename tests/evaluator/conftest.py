@@ -85,13 +85,13 @@ def valid_config_toml_content() -> str:
     return """
 # Valid evaluator configuration
 [llm_default]
-model = "anthropic:claude-sonnet-4-5-20250929"
+model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
 name = "ClarityCoherence"
 weight = 0.4
-model = "anthropic:claude-sonnet-4-5-20250929"
+model = "anthropic:claude-sonnet-5-5"
 
 [[metrics]]
 name = "Coverage"
@@ -109,7 +109,7 @@ def invalid_weights_config_toml() -> str:
     """TOML configuration with invalid weights (don't sum to 1.0)."""
     return """
 [llm_default]
-model = "anthropic:claude-sonnet-4-5-20250929"
+model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
@@ -149,7 +149,7 @@ def missing_metrics_config_toml() -> str:
     """TOML configuration with no metrics defined."""
     return """
 [llm_default]
-model = "anthropic:claude-sonnet-4-5-20250929"
+model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 """
 
@@ -159,7 +159,7 @@ def custom_weights_config_toml() -> str:
     """TOML configuration with custom metric weights."""
     return """
 [llm_default]
-model = "anthropic:claude-sonnet-4-5-20250929"
+model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
@@ -181,7 +181,7 @@ def two_metrics_config_toml() -> str:
     """TOML configuration with only two metrics enabled."""
     return """
 [llm_default]
-model = "anthropic:claude-sonnet-4-5-20250929"
+model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]

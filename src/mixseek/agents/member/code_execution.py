@@ -50,12 +50,12 @@ class CodeExecutionMemberAgent(BaseMemberAgent):
                 f"Code Execution Agent only supports Anthropic Claude models.\n"
                 f"Current model: '{config.model}'\n\n"
                 f"Supported providers for code execution:\n"
-                f"  ✅ Anthropic Claude (e.g., 'anthropic:claude-sonnet-4-5-20250929')\n"
+                f"  ✅ Anthropic Claude (e.g., 'anthropic:claude-sonnet-5-5')\n"
                 f"  ❌ Google AI - Not supported (returns 400 INVALID_ARGUMENT)\n"
                 f"  ❌ Vertex AI - Not supported (returns 400 INVALID_ARGUMENT)\n"
                 f"  ❌ OpenAI - Not supported (CodeExecutionTool not available)\n\n"
                 f"Please update your configuration to use an Anthropic Claude model.\n"
-                f'Example: model = "anthropic:claude-sonnet-4-5-20250929"\n'
+                f'Example: model = "anthropic:claude-sonnet-5-5"\n'
                 f"Required environment variable: ANTHROPIC_API_KEY"
             )
 

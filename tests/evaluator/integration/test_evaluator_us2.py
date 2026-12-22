@@ -85,13 +85,13 @@ class TestCustomConfiguration:
         """Test that per-metric model overrides work correctly."""
         # Create config with different models per metric
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
 name = "ClarityCoherence"
 weight = 0.4
-model = "anthropic:claude-sonnet-4-5-20250929"
+model = "anthropic:claude-sonnet-5-5"
 
 [[metrics]]
 name = "Coverage"
@@ -159,8 +159,8 @@ model = "openai:gpt-5"
             await evaluator.evaluate(request)
 
         # Verify correct models were used
-        assert models_used["ClarityCoherence"] == "anthropic:claude-sonnet-4-5-20250929"
-        assert models_used["Coverage"] == "anthropic:claude-sonnet-4-5-20250929"  # default
+        assert models_used["ClarityCoherence"] == "anthropic:claude-sonnet-5-5"
+        assert models_used["Coverage"] == "anthropic:claude-sonnet-5-5"  # default
         assert models_used["Relevance"] == "openai:gpt-5"
 
 
@@ -313,7 +313,7 @@ class TestConfigurationValidation:
     def test_duplicate_metric_names_raises_error(self, tmp_path: Path) -> None:
         """Test that duplicate metric names raise ValidationError."""
         config_content = """
-default_model = "anthropic:claude-sonnet-4-5-20250929"
+default_model = "anthropic:claude-sonnet-5-5"
 max_retries = 3
 
 [[metrics]]
@@ -463,7 +463,7 @@ class TestConfigurationHotReload:
         evaluator = Evaluator(settings=settings, prompt_builder_settings=prompt_builder_settings)
 
         # Verify default config
-        assert evaluator.config.llm_default.model == "google-gla:gemini-flash-lite-latest"
+        assert evaluator.config.llm_default.model == "google:gemini-flash-lite-latest"
         assert evaluator.config.llm_default.max_retries == 3
         assert len(evaluator.config.metrics) == 3
 

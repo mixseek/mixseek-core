@@ -6,7 +6,7 @@
 [agent]
 type = "custom"
 name = "adk-deep-research"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.5
 max_tokens = 8192
 description = "Google ADK深層リサーチエージェント - 複数視点から並列検索・統合分析・構造化レポート"

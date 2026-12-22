@@ -29,7 +29,7 @@ Member Agentは、以下の特徴を持つエージェントコンポーネン�
 [agent]
 name = "plain-assistant"
 type = "plain"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.2 # 省略可（省略時はモデルのデフォルト値を使用）
 max_tokens = 2048
 timeout_seconds = 30
@@ -49,8 +49,8 @@ Web検索機能を持つエージェントです。最新情報の取得や事�
 - 情報収集
 
 対応プロバイダー：
-- **Google Gemini**: `google-gla:gemini-flash-lite-latest`
-- **Anthropic Claude**: `anthropic:claude-sonnet-4-5-20250929`
+- **Google Gemini**: `google:gemini-flash-lite-latest`
+- **Anthropic Claude**: `anthropic:claude-sonnet-5-5`
 - **Grok (xAI)**: `grok-responses:grok-4-fast` (ネイティブWeb検索ツール使用)
 
 設定例（`web_search_agent.toml`）：
@@ -59,7 +59,7 @@ Web検索機能を持つエージェントです。最新情報の取得や事�
 [agent]
 name = "research-agent"
 type = "web_search"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.3 # 省略可（省略時はモデルのデフォルト値を使用）
 max_tokens = 3072
 system_instruction = "You are a research assistant with web search capabilities. Search for current information when needed to provide accurate responses. Always cite your sources."
@@ -104,8 +104,8 @@ Grokモデルは`grok-responses:`プレフィックスを使用することで�
 - Web Search Agentで見つけたURLの詳細確認
 
 対応プロバイダー：
-- **Anthropic Claude**: `anthropic:claude-sonnet-4-5-20250929`（フルサポート、パラメータ設定可能）
-- **Google Gemini**: `google-gla:gemini-flash-lite-latest`（基本サポート、パラメータ設定不可）
+- **Anthropic Claude**: `anthropic:claude-sonnet-5-5`（フルサポート、パラメータ設定可能）
+- **Google Gemini**: `google:gemini-flash-lite-latest`（基本サポート、パラメータ設定不可）
 
 制限事項：
 - OpenAI/Grokではサポートされていません
@@ -120,8 +120,7 @@ Grokモデルは`grok-responses:`プレフィックスを使用することで�
 [agent]
 name = "url-reader"
 type = "web_fetch"
-model = "anthropic:claude-sonnet-4-5-20250929"
-temperature = 0.2
+model = "anthropic:claude-sonnet-5-5"
 max_tokens = 4096
 system_instruction = "あなたはWebページの内容を分析するエージェントです。URLから取得した情報を正確に要約し、重要なポイントを抽出してください。"
 description = "Web page content fetching and analysis"
@@ -159,7 +158,7 @@ max_content_tokens = 30000
 [agent]
 name = "url-reader-gemini"
 type = "web_fetch"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.2
 max_tokens = 4096
 system_instruction = "あなたはWebページの内容を分析するエージェントです。"
@@ -203,8 +202,7 @@ Pythonコードを実行できるエージェントです。計算やデータ�
 [agent]
 name = "data-analyst"
 type = "code_execution"
-model = "anthropic:claude-sonnet-4-5-20250929"
-temperature = 0.1 # 省略可（省略時はモデルのデフォルト値を使用）
+model = "anthropic:claude-sonnet-5-5"
 max_tokens = 4096
 system_instruction = "You are a data analyst with code execution capabilities. Use Python code to perform calculations and data analysis. Always explain your approach and interpret the results."
 description = "Data analysis and code execution"
@@ -289,6 +287,11 @@ text = """System prompt for the agent."""
 [agent.metadata]
 version = "1.0.0"
 author = "Your Name"
+```
+
+```{note}
+Claude 5.5 系（`claude-sonnet-5-5` / `claude-haiku-5-5`）は `temperature` を受け付けません。
+指定しても無視され、実行時に警告が出るため、これらのモデルでは `temperature` を省略してください。
 ```
 
 ## 使用方法
@@ -479,7 +482,7 @@ Response:
 
 Execution Details:
 ----------------------------------------
-  Model: google-gla:gemini-flash-lite-latest
+  Model: google:gemini-flash-lite-latest
   Temperature: 0.7
   Max Tokens: 4096
   Usage:
@@ -620,7 +623,7 @@ with open('agent.toml', 'rb') as f:
 
 ```toml
 [agent]
-model = "anthropic:claude-sonnet-4-5-20250929"
+model = "anthropic:claude-sonnet-5-5"
 ```
 
 環境変数を設定:
@@ -638,11 +641,11 @@ export ANTHROPIC_API_KEY="sk-ant-..."
 ```toml
 # Anthropic（推奨、フルサポート）
 [agent]
-model = "anthropic:claude-sonnet-4-5-20250929"
+model = "anthropic:claude-sonnet-5-5"
 
 # または Google（基本サポート）
 [agent]
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 ```
 
 環境変数を設定:

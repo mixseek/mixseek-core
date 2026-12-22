@@ -14,7 +14,7 @@ def valid_config_toml_content() -> str:
     return """
 # Valid evaluator configuration
 [llm_default]
-model = "anthropic:claude-sonnet-4-5-20250929"
+model = "anthropic:claude-sonnet-5-5"
 temperature = 0.0
 max_tokens = 2000
 max_retries = 3
@@ -22,7 +22,7 @@ max_retries = 3
 [[metrics]]
 name = "ClarityCoherence"
 weight = 0.4
-model = "anthropic:claude-sonnet-4-5-20250929"
+model = "anthropic:claude-sonnet-5-5"
 
 [[metrics]]
 name = "Coverage"

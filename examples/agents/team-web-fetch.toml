@@ -32,7 +32,7 @@ max_concurrent_members = 3
 # LLM モデルの指定
 # Note: gemini-flash-lite-latest はツール呼び出し後の最終回答生成に問題が発生することがあるため
 # より高性能な gemini-flash-latest を使用
-model = "google-gla:gemini-flash-latest"
+model = "google:gemini-flash-latest"
 
 # 温度パラメータ（0.0-1.0）
 temperature = 0.3
@@ -77,8 +77,7 @@ system_instruction = """
 name = "anthropic_fetcher"
 type = "web_fetch"
 tool_description = "Anthropic Claudeによる高品質なURLコンテンツ分析。引用機能有効、詳細なパラメータ制御が可能。技術文書や詳細な分析が必要な場合に使用。"
-model = "anthropic:claude-sonnet-4-5-20250929"
-temperature = 0.3
+model = "anthropic:claude-sonnet-5-5"
 max_tokens = 8192
 
 [team.members.system_instruction]
@@ -116,7 +115,7 @@ max_content_tokens = 40000
 name = "google_fetcher"
 type = "web_fetch"
 tool_description = "Google Geminiによる高速URLコンテンツ取得。シンプルな要約や素早い情報取得が必要な場合に使用。"
-model = "google-gla:gemini-flash-lite-latest"
+model = "google:gemini-flash-lite-latest"
 temperature = 0.3
 max_tokens = 6144
 

@@ -33,7 +33,7 @@ class MetricConfig(BaseModel):
         [[metrics]]
         name = "ClarityCoherence"
         weight = 0.4
-        model = "anthropic:claude-sonnet-4-5-20250929"
+        model = "google:gemini-flash-lite-latest"
         system_instruction = "Custom instruction..."
         temperature = 0.0
         max_tokens = 1000
@@ -51,7 +51,7 @@ class MetricConfig(BaseModel):
         metric = MetricConfig(
             name="ClarityCoherence",
             weight=0.4,
-            model="anthropic:claude-sonnet-4-5-20250929",
+            model="google:gemini-flash-lite-latest",
             system_instruction="Custom instruction...",
             temperature=0.0
         )
@@ -87,7 +87,7 @@ class MetricConfig(BaseModel):
     model: str | None = Field(
         None,
         description="オプションのLLMモデルオーバーライド（フォーマット：'provider:model-name'）",
-        examples=["anthropic:claude-sonnet-4-5-20250929", "openai:gpt-5"],
+        examples=["anthropic:claude-sonnet-5-5", "openai:gpt-5"],
     )
 
     system_instruction: str | None = Field(
@@ -177,7 +177,7 @@ class MetricConfig(BaseModel):
                 raise ValueError(
                     f"Invalid model format: '{v}'. "
                     "Expected format: 'provider:model-name' "
-                    "(e.g., 'anthropic:claude-sonnet-4-5-20250929', 'openai:gpt-5')"
+                    "(e.g., 'anthropic:claude-sonnet-5-5', 'openai:gpt-5')"
                 )
 
             provider, model_name = v.split(":", 1)
@@ -192,7 +192,7 @@ class MetricConfig(BaseModel):
                 {
                     "name": "ClarityCoherence",
                     "weight": 0.4,
-                    "model": "anthropic:claude-sonnet-4-5-20250929",
+                    "model": "anthropic:claude-sonnet-5-5",
                     "system_instruction": "Custom instruction...",
                     "temperature": 0.0,
                     "max_tokens": 1000,
@@ -222,7 +222,7 @@ class LLMDefaultConfig(BaseModel):
     TOMLファイルで明示的に指定しない場合はこれらの値が使用されます。
 
     Attributes:
-        model: デフォルトLLMモデル（デフォルト: "google-gla:gemini-flash-lite-latest"）
+        model: デフォルトLLMモデル（デフォルト: "google:gemini-flash-lite-latest"）
         temperature: デフォルトtemperature設定（デフォルト: 0.0）
         max_tokens: デフォルトmax_tokens設定（デフォルト: None=制限なし）
         max_retries: デフォルトmax_retries設定（デフォルト: 3）
@@ -234,7 +234,7 @@ class LLMDefaultConfig(BaseModel):
     Example TOML:
         ```toml
         [llm_default]
-        model = "anthropic:claude-sonnet-4-5-20250929"
+        model = "google:gemini-flash-lite-latest"
         temperature = 0.0
         max_tokens = 2000
         max_retries = 3
@@ -270,9 +270,9 @@ class LLMDefaultConfig(BaseModel):
     """
 
     model: str = Field(
-        default="google-gla:gemini-flash-lite-latest",
+        default="google:gemini-flash-lite-latest",
         description="デフォルトLLMモデル（フォーマット：'provider:model-name'）",
-        examples=["anthropic:claude-sonnet-4-5-20250929", "openai:gpt-5"],
+        examples=["anthropic:claude-sonnet-5-5", "openai:gpt-5"],
     )
 
     temperature: float = Field(
@@ -347,7 +347,7 @@ class LLMDefaultConfig(BaseModel):
             raise ValueError(
                 f"Invalid model format: '{v}'. "
                 "Expected format: 'provider:model-name' "
-                "(e.g., 'anthropic:claude-sonnet-4-5-20250929', 'openai:gpt-5')"
+                "(e.g., 'anthropic:claude-sonnet-5-5', 'openai:gpt-5')"
             )
 
         provider, model_name = v.split(":", 1)
@@ -360,7 +360,7 @@ class LLMDefaultConfig(BaseModel):
         "json_schema_extra": {
             "examples": [
                 {
-                    "model": "anthropic:claude-sonnet-4-5-20250929",
+                    "model": "anthropic:claude-sonnet-5-5",
                     "temperature": 0.0,
                     "max_tokens": 2000,
                     "max_retries": 3,
@@ -390,7 +390,7 @@ class EvaluationConfig(BaseModel):
     Example TOML:
         ```toml
         [llm_default]
-        model = "anthropic:claude-sonnet-4-5-20250929"
+        model = "google:gemini-flash-lite-latest"
         temperature = 0.0
         max_tokens = 2000
         max_retries = 3
@@ -580,7 +580,7 @@ class EvaluationConfig(BaseModel):
 
         フォールバック階層:
         1. メトリクスレベルのmodel設定
-        2. [llm_default]のmodel設定（デフォルト: "anthropic:claude-sonnet-4-5-20250929"）
+        2. [llm_default]のmodel設定（デフォルト: "anthropic:claude-sonnet-5-5"）
 
         Args:
             metric_name: メトリクスの名前
@@ -800,7 +800,7 @@ class EvaluationConfig(BaseModel):
             "examples": [
                 {
                     "llm_default": {
-                        "model": "anthropic:claude-sonnet-4-5-20250929",
+                        "model": "anthropic:claude-sonnet-5-5",
                         "temperature": 0.0,
                         "max_tokens": 2000,
                         "max_retries": 3,
@@ -843,7 +843,7 @@ def evaluator_settings_to_evaluation_config(
         >>> evaluator_settings = manager.get_evaluator_settings("configs/evaluator.toml")
         >>> evaluation_config = evaluator_settings_to_evaluation_config(evaluator_settings)
         >>> print(evaluation_config.llm_default.model)
-        'anthropic:claude-sonnet-4-5-20250929'
+        'anthropic:claude-sonnet-5-5'
     """
     # LLMDefaultConfigの構築（llm_default相当のフィールドから）
     llm_default = LLMDefaultConfig(

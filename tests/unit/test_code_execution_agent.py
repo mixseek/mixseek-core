@@ -29,7 +29,7 @@ def code_execution_agent_config() -> MemberAgentConfig:
     return MemberAgentConfig(
         name="test-code-agent",
         type="code_execution",
-        model="anthropic:claude-sonnet-4-5-20250929",  # Code execution requires Anthropic
+        model="anthropic:claude-sonnet-5-5",  # Code execution requires Anthropic
         system_instruction="Test instructions for code execution agent behavior.",
         tool_settings=ToolSettings(code_execution=CodeExecutionToolConfig()),
     )
@@ -295,7 +295,7 @@ class TestCodeExecutionMemberAgent:
         config = MemberAgentConfig(
             name="default-code-agent",
             type=AgentType.CODE_EXECUTION,
-            model="anthropic:claude-sonnet-4-5-20250929",  # Code execution requires Anthropic
+            model="anthropic:claude-sonnet-5-5",  # Code execution requires Anthropic
             system_instruction="Default code execution instructions.",
         )
 
@@ -341,7 +341,7 @@ class TestCodeExecutionProviderValidation:
         config = MemberAgentConfig(
             name="test-code-agent",
             type=AgentType.CODE_EXECUTION,
-            model="google-gla:gemini-flash-lite-latest",  # ❌ Not supported
+            model="google:gemini-flash-lite-latest",  # ❌ Not supported
             system_instruction="Test agent for code execution",
         )
 
@@ -361,7 +361,7 @@ class TestCodeExecutionProviderValidation:
         config = MemberAgentConfig(
             name="test-code-agent",
             type=AgentType.CODE_EXECUTION,
-            model="google-gla:gemini-flash-lite-latest",  # ❌ Not supported (Vertex AI uses same prefix)
+            model="google:gemini-flash-lite-latest",  # ❌ Not supported (Vertex AI uses same prefix)
             system_instruction="Test agent for code execution",
         )
 
@@ -410,7 +410,7 @@ class TestCodeExecutionProviderValidation:
         config = MemberAgentConfig(
             name="test-code-agent",
             type=AgentType.CODE_EXECUTION,
-            model="anthropic:claude-sonnet-4-5-20250929",  # ✅ Supported
+            model="anthropic:claude-sonnet-5-5",  # ✅ Supported
             system_instruction="Test agent for code execution",
         )
 
@@ -419,10 +419,10 @@ class TestCodeExecutionProviderValidation:
 
         # Verify agent was created successfully
         assert agent.agent_name == "test-code-agent"
-        assert agent.config.model == "anthropic:claude-sonnet-4-5-20250929"
+        assert agent.config.model == "anthropic:claude-sonnet-5-5"
 
         # Verify authentication was called
-        mock_create_model.assert_called_once_with("anthropic:claude-sonnet-4-5-20250929")
+        mock_create_model.assert_called_once_with("anthropic:claude-sonnet-5-5")
 
         # Verify Agent class was instantiated
         assert mock_agent_class.called
@@ -435,7 +435,7 @@ class TestCodeExecutionProviderValidation:
         config = MemberAgentConfig(
             name="test-code-agent",
             type=AgentType.CODE_EXECUTION,
-            model="google-gla:gemini-flash-lite-latest",  # ❌ Not supported
+            model="google:gemini-flash-lite-latest",  # ❌ Not supported
             system_instruction="Test agent for code execution",
         )
 

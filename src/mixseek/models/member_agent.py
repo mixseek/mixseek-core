@@ -280,7 +280,7 @@ class MemberAgentConfig(BaseModel):
     type: str = Field(..., description="Agent type/capabilities")
 
     # Model configuration
-    model: str = Field(default="google-gla:gemini-flash-lite-latest", description="Pydantic AI model identifier")
+    model: str = Field(default="google:gemini-flash-lite-latest", description="Pydantic AI model identifier")
     temperature: float | None = Field(
         default=None, ge=0.0, le=2.0, description="Model temperature for response randomness (None uses model default)"
     )

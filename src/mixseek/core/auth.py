@@ -377,7 +377,7 @@ def create_authenticated_model(
 
     Args:
         model_id: Model identifier (e.g., "google:gemini-flash-lite-latest",
-                  "google-cloud:gemini-flash-lite-latest", "openai:gpt-4o", "anthropic:claude-sonnet-4-5-20250929")
+                  "google-cloud:gemini-flash-lite-latest", "openai:gpt-4o", "anthropic:claude-sonnet-5-5")
 
     Returns:
         Union[GoogleModel, OpenAIModel, AnthropicModel, TestModel]: Authenticated model instance

@@ -65,7 +65,7 @@ async def evaluate_with_llm(
         result = await evaluate_with_llm(
             instruction="You are an expert evaluator...",
             user_prompt="Evaluate this response...",
-            model="anthropic:claude-sonnet-4-5-20250929",
+            model="google:gemini-flash-lite-latest",
             temperature=0.0,
             max_tokens=2000,
             response_model=ClarityCoherenceScore,
@@ -79,7 +79,7 @@ async def evaluate_with_llm(
         raise ValueError(
             f"Invalid model format: '{model}'. "
             "Expected format: 'provider:model-name' "
-            "(e.g., 'anthropic:claude-sonnet-4-5-20250929')"
+            "(e.g., 'anthropic:claude-sonnet-5-5')"
         )
 
     provider, model_name = model.split(":", 1)
@@ -90,7 +90,7 @@ async def evaluate_with_llm(
             f"Invalid model format: '{model}'. "
             "Both provider and model name must be non-empty. "
             "Expected format: 'provider:model-name' "
-            "(e.g., 'anthropic:claude-sonnet-4-5-20250929')"
+            "(e.g., 'anthropic:claude-sonnet-5-5')"
         )
 
     # 認証済みモデル作成（DRY準拠）

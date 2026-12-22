@@ -38,7 +38,7 @@ class TestLLMPlainMetric:
         result = await metric.evaluate(
             user_query="What is Python?",
             submission="Python is a high-level programming language...",
-            model="anthropic:claude-sonnet-4-5-20250929",
+            model="anthropic:claude-sonnet-5-5",
             prompt_builder_settings=PromptBuilderSettings(),
         )
 
@@ -57,7 +57,7 @@ class TestLLMPlainMetric:
         metric = LLMPlain()
         user_query = "What is Python?"
         submission = "Python is a programming language"
-        model = "anthropic:claude-sonnet-4-5-20250929"
+        model = "anthropic:claude-sonnet-5-5"
 
         await metric.evaluate(
             user_query=user_query,
@@ -89,7 +89,7 @@ class TestLLMPlainMetric:
         await metric.evaluate(
             user_query="What is Python?",
             submission="Python is a programming language",
-            model="anthropic:claude-sonnet-4-5-20250929",
+            model="anthropic:claude-sonnet-5-5",
             prompt_builder_settings=PromptBuilderSettings(),
             system_instruction=custom_instruction,
         )
@@ -137,9 +137,9 @@ class TestLLMPlainMetric:
 
         metric = LLMPlain()
         models = [
-            "anthropic:claude-sonnet-4-5-20250929",
+            "anthropic:claude-sonnet-5-5",
             "openai:gpt-5",
-            "google-gla:gemini-flash-lite-latest",
+            "google:gemini-flash-lite-latest",
         ]
 
         for model in models:

@@ -89,7 +89,7 @@ class TestCustomAgentPriorityHandling:
             config = MemberAgentConfig(
                 name="test-priority-agent",
                 type="custom",
-                model="anthropic:claude-3-5-haiku-20241022",
+                model="anthropic:claude-haiku-5-5",
                 system_instruction="Test agent",
                 description="Test priority handling",
                 plugin=plugin,
@@ -130,7 +130,7 @@ class TestCustomAgentPriorityHandling:
         config = MemberAgentConfig(
             name="test-fallback-agent",
             type="custom",
-            model="anthropic:claude-3-5-haiku-20241022",
+            model="anthropic:claude-haiku-5-5",
             system_instruction="Test agent",
             description="Test fallback to path",
             plugin=plugin,
@@ -160,7 +160,7 @@ class TestCustomAgentPriorityHandling:
         config = MemberAgentConfig(
             name="test-fail-agent",
             type="custom",
-            model="anthropic:claude-3-5-haiku-20241022",
+            model="anthropic:claude-haiku-5-5",
             system_instruction="Test agent",
             description="Test both methods fail",
             plugin=plugin,
@@ -180,7 +180,7 @@ class TestCustomAgentPriorityHandling:
         config = MemberAgentConfig(
             name="test-custom-agent",
             type="custom",
-            model="anthropic:claude-3-5-haiku-20241022",
+            model="anthropic:claude-haiku-5-5",
             system_instruction="Test agent",
             description="Test custom agent without plugin config",
             metadata={},  # No plugin section
@@ -198,7 +198,7 @@ class TestCustomAgentPriorityHandling:
         config = MemberAgentConfig(
             name="test-custom-agent",
             type="custom",
-            model="anthropic:claude-3-5-haiku-20241022",
+            model="anthropic:claude-haiku-5-5",
             system_instruction="Test agent",
             description="Test custom agent without plugin section",
             metadata={},  # No plugin at all
@@ -236,7 +236,7 @@ class TestCustomAgentPriorityHandling:
             config = MemberAgentConfig(
                 name="test-module-only-agent",
                 type="custom",
-                model="anthropic:claude-3-5-haiku-20241022",
+                model="anthropic:claude-haiku-5-5",
                 system_instruction="Test agent",
                 description="Test agent_module only",
                 plugin=plugin,
@@ -276,7 +276,7 @@ class TestCustomAgentPriorityHandling:
         config = MemberAgentConfig(
             name="test-path-only-agent",
             type="custom",
-            model="anthropic:claude-3-5-haiku-20241022",
+            model="anthropic:claude-haiku-5-5",
             system_instruction="Test agent",
             description="Test path only",
             plugin=plugin,

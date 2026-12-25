@@ -390,7 +390,7 @@ def config_init(
             final_output_path.parent.mkdir(parents=True, exist_ok=True)
 
             # Write template to file
-            final_output_path.write_text(template)
+            final_output_path.write_text(template, encoding="utf-8")
 
         # === Step 6: Success message ===
         typer.echo(f"✓ Generated template: {final_output_path.name}")
